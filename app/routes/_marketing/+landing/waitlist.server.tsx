@@ -7,6 +7,19 @@ import { checkHoneypot } from '#app/utils/honeypot.server.ts'
 import { createToastHeaders } from '#app/utils/toast.server.ts'
 import { ContactSchema } from './waitlist-schema.ts'
 
+// sendEmail/upsertResendContact don't throw on a Resend API error (e.g. an
+// unverified domain) — they resolve with `{ status: 'error' }` so route
+// actions that await them can show a form error. The calls below are
+// fire-and-forget, so without this, that kind of failure would vanish with
+// no log anywhere.
+function reportFailure(label: string) {
+	return (result: { status: 'success' | 'error'; error?: unknown }) => {
+		if (result.status === 'error') {
+			console.error(`${label} failed:`, result.error)
+		}
+	}
+}
+
 export async function action({ request }: ActionFunctionArgs) {
 	const formData = await request.formData()
 	await checkHoneypot(formData)
@@ -30,8 +43,9 @@ export async function action({ request }: ActionFunctionArgs) {
 			where: { email },
 			data: { firstName, lastName },
 		})
-		void upsertResendContact({ email, firstName, lastName }).catch((e) =>
-			console.error('Resend upsert failed:', e),
+		void upsertResendContact({ email, firstName, lastName }).then(
+			reportFailure('Resend upsert'),
+			(e) => console.error('Resend upsert failed:', e),
 		)
 		const toastHeaders = await createToastHeaders({
 			title: `Welcome back, ${firstName}!`,
@@ -42,14 +56,17 @@ export async function action({ request }: ActionFunctionArgs) {
 	}
 
 	await prisma.contact.create({ data: { email, firstName, lastName } })
-	void upsertResendContact({ email, firstName, lastName }).catch((e) =>
-		console.error('Resend upsert failed:', e),
+	void upsertResendContact({ email, firstName, lastName }).then(
+		reportFailure('Resend upsert'),
+		(e) => console.error('Resend upsert failed:', e),
 	)
 	void sendEmail({
 		to: email,
 		subject: `You're on the PD Local waitlist`,
 		react: <WaitlistWelcomeEmail firstName={firstName} />,
-	}).catch((e) => console.error('Waitlist welcome email failed:', e))
+	}).then(reportFailure('Waitlist welcome email'), (e) =>
+		console.error('Waitlist welcome email failed:', e),
+	)
 
 	const toastHeaders = await createToastHeaders({
 		title: `You're on the list, ${firstName}!`,
