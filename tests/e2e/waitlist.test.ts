@@ -44,5 +44,5 @@ test('joins the waitlist from the homepage', async ({
 	const email = await readEmail(waitlistData.email)
 	invariant(email, 'Welcome email not found')
 	expect(email.subject).toMatch(/waitlist/i)
-	expect(email.from).toBe('hello@pdlocal.org')
+	expect(email.from).toBe('PD Local <info+news@pdlocal.org>')
 })

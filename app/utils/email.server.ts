@@ -23,17 +23,16 @@ const resendSuccessSchema = z.object({
 
 export async function sendEmail({
 	react,
+	from = 'hello@pdlocal.org',
 	...options
 }: {
+	from?: string
 	to: string
 	subject: string
 } & (
 	| { html: string; text: string; react?: never }
 	| { react: ReactElement; html?: never; text?: never }
 )) {
-	// TODO: must match a Resend-verified sending domain before real sends work
-	const from = 'hello@pdlocal.org'
-
 	const email = {
 		from,
 		...options,
@@ -110,17 +109,16 @@ export async function upsertResendContact({
 	email,
 	firstName,
 	lastName,
+	segmentId,
 }: {
 	email: string
 	firstName: string
 	lastName?: string | null
+	segmentId: string
 }) {
-	const audienceId = process.env.RESEND_AUDIENCE_ID
-
-	// feel free to remove this condition once you've set up a Resend audience
-	if ((!process.env.RESEND_API_KEY || !audienceId) && !process.env.MOCKS) {
+	if ((!process.env.RESEND_API_KEY || !segmentId) && !process.env.MOCKS) {
 		console.error(
-			`RESEND_API_KEY or RESEND_AUDIENCE_ID not set and we're not in mocks mode.`,
+			`RESEND_API_KEY or segmentId not set and we're not in mocks mode.`,
 		)
 		console.error(
 			`Would have upserted this Resend contact:`,
@@ -133,7 +131,7 @@ export async function upsertResendContact({
 	}
 
 	const response = await fetch(
-		`https://api.resend.com/audiences/${audienceId}/contacts`,
+		`https://api.resend.com/audiences/${segmentId}/contacts`,
 		{
 			method: 'POST',
 			body: JSON.stringify({
