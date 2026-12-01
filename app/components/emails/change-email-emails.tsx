@@ -14,11 +14,11 @@ export function EmailChangeEmail({
 				Confirm your new email
 			</E.Text>
 			<E.Text style={{ margin: '0 0 16px' }}>
-				Here's your verification code to confirm this as your new PD Local email
-				address:{' '}
+				Here's your verification code:{' '}
 				<strong style={{ fontSize: '20px', letterSpacing: '0.05em' }}>
 					{otp}
-				</strong>
+				</strong>{' '}
+				— use it to confirm this as your new PD Local email address.
 			</E.Text>
 			<E.Text style={{ margin: '0 0 8px' }}>Or click the link below:</E.Text>
 			<E.Link href={verifyUrl}>{verifyUrl}</E.Link>
