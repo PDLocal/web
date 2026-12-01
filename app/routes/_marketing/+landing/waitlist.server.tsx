@@ -1,6 +1,6 @@
 import { parseWithZod } from '@conform-to/zod'
-import * as E from '@react-email/components'
 import { data, type ActionFunctionArgs } from 'react-router'
+import { WaitlistWelcomeEmail } from '#app/components/emails/waitlist-welcome-email.tsx'
 import { prisma } from '#app/utils/db.server.ts'
 import { sendEmail, upsertResendContact } from '#app/utils/email.server.ts'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
@@ -57,29 +57,4 @@ export async function action({ request }: ActionFunctionArgs) {
 		type: 'success',
 	})
 	return data({ result: submission.reply() }, { headers: toastHeaders })
-}
-
-function WaitlistWelcomeEmail({ firstName }: { firstName: string }) {
-	return (
-		<E.Html lang="en" dir="ltr">
-			<E.Container>
-				<p>
-					<E.Text>Hi {firstName},</E.Text>
-				</p>
-				<p>
-					<E.Text>
-						You're on the PD Local waitlist. We're building a free place for
-						people living with Parkinson's — and the people who care for them —
-						to find real information, support, and each other.
-					</E.Text>
-				</p>
-				<p>
-					<E.Text>
-						We'll let you know the moment things open up. In the meantime, if
-						you ever just want to talk to a human, reply to this email.
-					</E.Text>
-				</p>
-			</E.Container>
-		</E.Html>
-	)
 }

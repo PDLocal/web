@@ -14,6 +14,7 @@ import { HoneypotProvider } from 'remix-utils/honeypot/react'
 import { type Route } from './+types/root.ts'
 import appleTouchIconAssetUrl from './assets/favicons/apple-touch-icon.png'
 import faviconAssetUrl from './assets/favicons/favicon.svg'
+import logoAssetUrl from './assets/logo.svg'
 import { GeneralErrorBoundary } from './components/error-boundary.tsx'
 import { EpicProgress } from './components/progress-bar.tsx'
 import { SearchBar } from './components/search-bar.tsx'
@@ -242,12 +243,15 @@ function App() {
 
 function Logo() {
 	return (
-		<Link to="/" className="group grid leading-snug">
-			<span className="font-light transition group-hover:-translate-x-1">
-				PD
-			</span>
-			<span className="font-bold transition group-hover:translate-x-1">
-				Local
+		<Link to="/" className="group flex items-center gap-2">
+			<img src={logoAssetUrl} alt="" className="h-8 w-8 rounded-md" />
+			<span className="grid leading-snug">
+				<span className="font-light transition group-hover:-translate-x-1">
+					PD
+				</span>
+				<span className="font-bold transition group-hover:translate-x-1">
+					Local
+				</span>
 			</span>
 		</Link>
 	)

@@ -1,6 +1,6 @@
 import { invariant } from '@epic-web/invariant'
 import { data } from 'react-router'
-import { EmailChangeNoticeEmail } from '#app/components/emails/change-email-emails.tsx'
+import { EmailChangeNoticeEmail } from '#app/components/emails/email-change-notice-email.tsx'
 import {
 	requireRecentVerification,
 	type VerifyFunctionArgs,

@@ -2,11 +2,11 @@ import * as E from '@react-email/components'
 import { EmailShell } from './email-shell.tsx'
 
 export function ForgotPasswordEmail({
-	onboardingUrl,
-	otp,
+	onboardingUrl = 'https://pdlocal.org/reset-password',
+	otp = 'ABC123',
 }: {
-	onboardingUrl: string
-	otp: string
+	onboardingUrl?: string
+	otp?: string
 }) {
 	return (
 		<EmailShell previewText={`Your PD Local password reset code: ${otp}`}>
@@ -32,3 +32,5 @@ export function ForgotPasswordEmail({
 		</EmailShell>
 	)
 }
+
+export default ForgotPasswordEmail

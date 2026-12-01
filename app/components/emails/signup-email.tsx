@@ -2,11 +2,11 @@ import * as E from '@react-email/components'
 import { EmailShell } from './email-shell.tsx'
 
 export function SignupEmail({
-	onboardingUrl,
-	otp,
+	onboardingUrl = 'https://pdlocal.org/onboarding',
+	otp = 'ABC123',
 }: {
-	onboardingUrl: string
-	otp: string
+	onboardingUrl?: string
+	otp?: string
 }) {
 	return (
 		<EmailShell previewText={`Your PD Local code: ${otp}`}>
@@ -26,3 +26,5 @@ export function SignupEmail({
 		</EmailShell>
 	)
 }
+
+export default SignupEmail
