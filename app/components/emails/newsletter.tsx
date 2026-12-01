@@ -47,7 +47,7 @@ export default function NewsletterPreview() {
 		<Newsletter
 			firstName="Sam"
 			title="What's new at PD Local"
-			subtitle="An occasional update, not a drip campaign"
+			subtitle="An occasional update"
 			body="This is placeholder newsletter body text. Real authoring/content tooling comes later — for now this just proves the send mechanics work end to end."
 		/>
 	)

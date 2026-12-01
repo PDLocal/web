@@ -16,7 +16,7 @@ const newsletter = {
 	subject: "What's new at PD Local",
 	name: `PD Local newsletter — ${new Date().toISOString().slice(0, 10)}`,
 	title: "What's new at PD Local",
-	subtitle: 'An occasional update, not a drip campaign',
+	subtitle: 'An occasional update',
 	body: 'This is placeholder newsletter body text. Real authoring/content tooling comes later — for now this just proves the send mechanics work end to end.',
 }
 
