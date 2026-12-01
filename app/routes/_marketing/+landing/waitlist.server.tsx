@@ -33,6 +33,7 @@ export async function action({ request }: ActionFunctionArgs) {
 	}
 
 	const { email, firstName, lastName } = submission.value
+	const segmentId = process.env.RESEND_NEWSLETTER_SEGMENT ?? ''
 
 	const existingContact = await prisma.contact.findUnique({
 		where: { email },
@@ -43,7 +44,7 @@ export async function action({ request }: ActionFunctionArgs) {
 			where: { email },
 			data: { firstName, lastName },
 		})
-		void upsertResendContact({ email, firstName, lastName }).then(
+		void upsertResendContact({ email, firstName, lastName, segmentId }).then(
 			reportFailure('Resend upsert'),
 			(e) => console.error('Resend upsert failed:', e),
 		)
@@ -56,11 +57,12 @@ export async function action({ request }: ActionFunctionArgs) {
 	}
 
 	await prisma.contact.create({ data: { email, firstName, lastName } })
-	void upsertResendContact({ email, firstName, lastName }).then(
+	void upsertResendContact({ email, firstName, lastName, segmentId }).then(
 		reportFailure('Resend upsert'),
 		(e) => console.error('Resend upsert failed:', e),
 	)
 	void sendEmail({
+		from: 'PD Local <info+news@pdlocal.org>',
 		to: email,
 		subject: `You're on the PD Local waitlist`,
 		react: <WaitlistWelcomeEmail firstName={firstName} />,

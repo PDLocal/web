@@ -13,7 +13,7 @@ import { type Route } from './+types/index.ts'
 export { action } from './+landing/waitlist.server.tsx'
 
 export const meta: Route.MetaFunction = () => [
-	{ title: `PD Local — You're not doing this alone` },
+	{ title: `PD Local — You're not in this alone` },
 	{
 		name: 'description',
 		content: `Free support and community for people with Parkinson's and their caregivers.`,
@@ -50,7 +50,7 @@ function Hero() {
 	return (
 		<Section className="text-center">
 			{/* PLACEHOLDER COPY — on-topic but not final; a content creator will replace this. */}
-			<h1 className="text-h2 sm:text-h1">You're not doing this alone.</h1>
+			<h1 className="text-h2 sm:text-h1">You're not in this alone.</h1>
 			<p className="text-body-lg text-muted-foreground mx-auto mt-6 max-w-2xl">
 				PD Local is a free place for people living with Parkinson's — and the
 				people who care for them — to find support, real information, and each
