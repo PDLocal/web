@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "react-router build",
+    "email": "email dev -d app/components/emails",
     "dev": "cross-env NODE_ENV=development MOCKS=true node index.ts",
     "dev:no-mocks": "cross-env NODE_ENV=development node index.ts",
     "format": "prettier --write .",
@@ -112,6 +113,7 @@
     "@epic-web/config": "^1.21.3",
     "@faker-js/faker": "^10.2.0",
     "@playwright/test": "^1.58.1",
+    "@react-email/ui": "^6.11.18",
     "@react-router/dev": "^7.13.0",
     "@sly-cli/sly": "^2.1.1",
     "@testing-library/dom": "^10.4.1",
@@ -144,6 +146,7 @@
     "prettier": "^3.8.1",
     "prettier-plugin-sql": "^0.19.2",
     "prettier-plugin-tailwindcss": "^0.7.2",
+    "react-email": "^6.11.18",
     "react-router-auto-routes": "^0.7.1",
     "react-router-devtools": "^6.2.0",
     "tsx": "^4.21.0",

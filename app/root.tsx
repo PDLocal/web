@@ -14,11 +14,13 @@ import { HoneypotProvider } from 'remix-utils/honeypot/react'
 import { type Route } from './+types/root.ts'
 import appleTouchIconAssetUrl from './assets/favicons/apple-touch-icon.png'
 import faviconAssetUrl from './assets/favicons/favicon.svg'
+import logoAssetUrl from './assets/logo.svg'
 import { GeneralErrorBoundary } from './components/error-boundary.tsx'
 import { EpicProgress } from './components/progress-bar.tsx'
 import { SearchBar } from './components/search-bar.tsx'
 import { useToast } from './components/toaster.tsx'
-import { Button } from './components/ui/button.tsx'
+// Uncomment when the "Log In" button in the header comes back.
+// import { Button } from './components/ui/button.tsx'
 import { href as iconsHref } from './components/ui/icon.tsx'
 import { EpicToaster } from './components/ui/sonner.tsx'
 import { UserDropdown } from './components/user-dropdown.tsx'
@@ -215,11 +217,12 @@ function App() {
 						<div className="flex items-center gap-10">
 							{user ? (
 								<UserDropdown />
-							) : (
-								<Button asChild variant="default" size="lg">
-									<Link to="/login">Log In</Link>
-								</Button>
-							)}
+							) : // Hidden pre-launch: public account creation isn't live yet,
+							// only the waitlist is. Uncomment once real accounts ship.
+							// <Button asChild variant="default" size="lg">
+							// 	<Link to="/login">Log In</Link>
+							// </Button>
+							null}
 						</div>
 						<div className="block w-full sm:hidden">{searchBar}</div>
 					</nav>
@@ -242,12 +245,15 @@ function App() {
 
 function Logo() {
 	return (
-		<Link to="/" className="group grid leading-snug">
-			<span className="font-light transition group-hover:-translate-x-1">
-				PD
-			</span>
-			<span className="font-bold transition group-hover:translate-x-1">
-				Local
+		<Link to="/" className="group flex items-center gap-2">
+			<img src={logoAssetUrl} alt="" className="h-8 w-8 rounded-md" />
+			<span className="flex items-baseline gap-1 text-lg whitespace-nowrap">
+				<span className="font-light transition group-hover:-translate-x-1">
+					PD
+				</span>
+				<span className="font-bold transition group-hover:translate-x-1">
+					Local
+				</span>
 			</span>
 		</Link>
 	)

@@ -1,0 +1,11 @@
+{
+	"permissions": {
+		"allow": [
+			"Bash(npm run typecheck *)",
+			"Bash(npm run build *)",
+			"Bash(flyctl certs check *)",
+			"mcp__ccd_pr__get_status",
+			"Bash(gh run watch *)"
+		]
+	}
+}

@@ -1,6 +1,6 @@
 {
-	"name": "Epic Notes",
-	"short_name": "Epic Notes",
+	"name": "PD Local",
+	"short_name": "PD Local",
 	"start_url": "/",
 	"icons": [
 		{
@@ -14,7 +14,7 @@
 			"type": "image/png"
 		}
 	],
-	"theme_color": "#A9ADC1",
+	"theme_color": "#0f766e",
 	"background_color": "#1f2028",
 	"display": "standalone"
 }
