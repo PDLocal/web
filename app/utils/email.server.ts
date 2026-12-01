@@ -40,16 +40,32 @@ export async function sendEmail({
 		...(react ? await renderReactEmail(react) : null),
 	}
 
-	// feel free to remove this condition once you've set up resend
 	if (!process.env.RESEND_API_KEY && !process.env.MOCKS) {
 		console.error(`RESEND_API_KEY not set and we're not in mocks mode.`)
 		console.error(
 			`To send emails, set the RESEND_API_KEY environment variable.`,
 		)
 		console.error(`Would have sent the following email:`, JSON.stringify(email))
+
+		// Outside production this is a convenient no-op for local dev without
+		// Resend configured. In production it must fail loudly instead of
+		// pretending to have sent a verification/reset email the user never
+		// gets — that leaves them stuck with no way to finish signing up and
+		// no visible error anywhere.
+		if (process.env.NODE_ENV !== 'production') {
+			return {
+				status: 'success',
+				data: { id: 'mocked' },
+			} as const
+		}
+
 		return {
-			status: 'success',
-			data: { id: 'mocked' },
+			status: 'error',
+			error: {
+				name: 'MissingApiKeyError',
+				message: 'Email service is not configured (RESEND_API_KEY unset).',
+				statusCode: 500,
+			},
 		} as const
 	}
 

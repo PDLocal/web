@@ -10,12 +10,13 @@ const schema = z.object({
 	CACHE_DATABASE_PATH: z.string(),
 	// If you plan on using Sentry, remove the .optional()
 	SENTRY_DSN: z.string().optional(),
-	// If you plan to use Resend, remove the .optional()
-	RESEND_API_KEY: z.string().optional(),
+	RESEND_API_KEY: z.string(),
 	// Resend Audience ID for the waitlist/contact list. Optional until a real
 	// Resend account + audience is configured; contact-sync safely no-ops
 	// without it (see upsertResendContact in email.server.ts).
 	RESEND_AUDIENCE_ID: z.string().optional(),
+	// Set by `npm run dev`/vitest to enable MSW mocks instead of real network calls.
+	MOCKS: z.enum(['true', 'false']).optional(),
 	// If you plan to use GitHub auth, remove the .optional()
 	GITHUB_CLIENT_ID: z.string().optional(),
 	GITHUB_CLIENT_SECRET: z.string().optional(),
