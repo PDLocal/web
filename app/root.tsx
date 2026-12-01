@@ -245,15 +245,11 @@ function App() {
 
 function Logo() {
 	return (
-		<Link to="/" className="group flex items-center gap-2">
+		<Link to="/" className="flex items-center gap-2">
 			<img src={logoAssetUrl} alt="" className="h-8 w-8 rounded-md" />
 			<span className="flex items-baseline gap-1 text-lg whitespace-nowrap">
-				<span className="font-light transition group-hover:-translate-x-1">
-					PD
-				</span>
-				<span className="font-bold transition group-hover:translate-x-1">
-					Local
-				</span>
+				<span className="font-light">PD</span>
+				<span className="font-bold">Local</span>
 			</span>
 		</Link>
 	)
