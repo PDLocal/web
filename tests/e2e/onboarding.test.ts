@@ -48,10 +48,9 @@ const test = base.extend<{
 test('onboarding with link', async ({ page, navigate, getOnboardingData }) => {
 	const onboardingData = getOnboardingData()
 
-	await navigate('/')
-
-	await page.getByRole('link', { name: /log in/i }).click()
-	await expect(page).toHaveURL(`/login`)
+	// The header's "Log In" link is hidden pre-launch (only the waitlist
+	// signup is public), so this goes straight to the page it used to link to.
+	await navigate('/login')
 
 	const createAccountLink = page.getByRole('link', {
 		name: /create an account/i,

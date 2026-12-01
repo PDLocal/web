@@ -85,6 +85,11 @@ app.use((_, res, next) => {
 	next()
 })
 
+app.use('/img', express.static('public/img', { maxAge: '1h' }))
+app.use(
+	'/favicons',
+	express.static('public/favicons', { immutable: true, maxAge: '1y' }),
+)
 app.get([/^\/img\/.*/, /^\/favicons\/.*/], (_req, res) => {
 	// if we made it past the express.static for these, then we're missing something.
 	// So we'll just send a 404 and won't bother calling other middleware.
