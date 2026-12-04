@@ -123,7 +123,9 @@ async function seed() {
 					providerId: String(githubUser.profile.id),
 				},
 			},
-			roles: { connect: [{ name: 'admin' }, { name: 'user' }] },
+			roles: {
+				connect: [{ name: 'admin' }, { name: 'user' }, { name: 'organizer' }],
+			},
 		},
 	})
 
@@ -131,6 +133,17 @@ async function seed() {
 		data: {
 			userId: kody.id,
 			objectKey: kodyImages.kodyUser.objectKey,
+		},
+	})
+
+	await prisma.group.create({
+		data: {
+			name: 'Koala Crew',
+			description: 'A group for koalas and the people who love them',
+			zipcode: '94103',
+			memberships: {
+				create: { userId: kody.id, isOrganizer: true },
+			},
 		},
 	})
 
