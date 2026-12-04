@@ -27,6 +27,7 @@ model User {
   sessions    Session[]
   connections Connection[]
   passkey     Passkey[]
+  memberships GroupMembership[]
 }
 
 model Note {
@@ -183,6 +184,52 @@ model Passkey {
   transports     String? // Stored as comma-separated values
 
   @@index(userId)
+}
+
+model Group {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  zipcode     String
+  radius      Int     @default(25) // miles; placeholder, needs more thought
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  image       GroupImage?
+  memberships GroupMembership[]
+
+  @@index([zipcode])
+}
+
+model GroupImage {
+  id        String  @id @default(cuid())
+  altText   String?
+  objectKey String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  group   Group  @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  groupId String @unique
+}
+
+model GroupMembership {
+  id          String  @id @default(cuid())
+  isOrganizer Boolean @default(false)
+  status      String  @default("approved") // "pending" | "approved" | "denied"
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  userId  String
+  group   Group  @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  groupId String
+
+  @@unique([userId, groupId])
+  @@index([groupId])
+  @@index([userId])
 }
 
 model Contact {
