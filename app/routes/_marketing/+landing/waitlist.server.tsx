@@ -5,6 +5,7 @@ import { prisma } from '#app/utils/db.server.ts'
 import { sendEmail, upsertResendContact } from '#app/utils/email.server.ts'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
 import { createToastHeaders } from '#app/utils/toast.server.ts'
+import { verifyTurnstile } from '#app/utils/turnstile.server.ts'
 import { ContactSchema } from './waitlist-schema.ts'
 
 // sendEmail/upsertResendContact don't throw on a Resend API error (e.g. an
@@ -23,6 +24,7 @@ function reportFailure(label: string) {
 export async function action({ request }: ActionFunctionArgs) {
 	const formData = await request.formData()
 	await checkHoneypot(formData)
+	await verifyTurnstile(formData, request)
 	const submission = parseWithZod(formData, { schema: ContactSchema })
 
 	if (submission.status !== 'success') {

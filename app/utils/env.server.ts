@@ -11,6 +11,9 @@ const schema = z.object({
 	// If you plan on using Sentry, remove the .optional()
 	SENTRY_DSN: z.string().optional(),
 	RESEND_API_KEY: z.string(),
+	// Cloudflare Turnstile anti-spam widget on the waitlist signup form.
+	TURNSTILE_SITE_KEY: z.string(),
+	TURNSTILE_SECRET_KEY: z.string(),
 	// Set by `npm run dev`/vitest to enable MSW mocks instead of real network calls.
 	MOCKS: z.enum(['true', 'false']).optional(),
 	// If you plan to use GitHub auth, remove the .optional()
