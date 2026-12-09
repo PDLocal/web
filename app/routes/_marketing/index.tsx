@@ -4,6 +4,7 @@ import * as React from 'react'
 import { Form } from 'react-router'
 import { HoneypotInputs } from 'remix-utils/honeypot/react'
 import { ErrorList, Field } from '#app/components/forms.tsx'
+import { TurnstileWidget } from '#app/components/turnstile-widget.tsx'
 import { buttonVariants } from '#app/components/ui/button.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
 import { useIsPending } from '#app/utils/misc.tsx'
@@ -20,7 +21,14 @@ export const meta: Route.MetaFunction = () => [
 	},
 ]
 
-export default function Index({ actionData }: Route.ComponentProps) {
+export async function loader() {
+	return { turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? '' }
+}
+
+export default function Index({
+	loaderData,
+	actionData,
+}: Route.ComponentProps) {
 	return (
 		<main>
 			<Hero />
@@ -28,7 +36,10 @@ export default function Index({ actionData }: Route.ComponentProps) {
 			<About />
 			<Articles />
 			<Resources />
-			<WaitlistSignup actionData={actionData} />
+			<WaitlistSignup
+				siteKey={loaderData.turnstileSiteKey}
+				actionData={actionData}
+			/>
 			<Disclaimer />
 		</main>
 	)
@@ -165,8 +176,10 @@ function Resources() {
 }
 
 function WaitlistSignup({
+	siteKey,
 	actionData,
 }: {
+	siteKey: string
 	actionData: Route.ComponentProps['actionData']
 }) {
 	const isPending = useIsPending()
@@ -192,6 +205,7 @@ function WaitlistSignup({
 				</div>
 				<Form method="POST" className="mt-8" {...getFormProps(form)}>
 					<HoneypotInputs />
+					<TurnstileWidget siteKey={siteKey} resetSignal={actionData} />
 					<Field
 						labelProps={{ children: 'First Name' }}
 						inputProps={{
