@@ -88,7 +88,7 @@ export async function action({ request }: Route.ActionArgs) {
 		)
 	}
 
-	const { session, remember, redirectTo } = submission.value
+	const { session, remember, redirectTo, firstName } = submission.value
 
 	const authSession = await authSessionStorage.getSession(
 		request.headers.get('cookie'),
@@ -109,7 +109,7 @@ export async function action({ request }: Route.ActionArgs) {
 
 	return redirectWithToast(
 		safeRedirect(redirectTo),
-		{ title: 'Welcome', description: 'Thanks for signing up!' },
+		{ title: `Welcome, ${firstName}!`, description: 'Thanks for signing up!' },
 		{ headers },
 	)
 }

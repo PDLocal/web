@@ -98,6 +98,9 @@ test('onboarding with link', async ({ page, navigate, getOnboardingData }) => {
 	await page.getByRole('button', { name: /Create an account/i }).click()
 
 	await expect(page).toHaveURL(`/`)
+	await expect(
+		page.getByText(`Welcome, ${onboardingData.firstName}!`),
+	).toBeVisible()
 
 	// the header button shows the first name only
 	await expect(page.getByRole('link', { name: 'User menu' })).toHaveText(
@@ -199,6 +202,7 @@ test('completes onboarding after GitHub OAuth given valid user details', async (
 
 	await expect(page).toHaveURL('/')
 	await expect(page.getByText(/thanks for signing up/i)).toBeVisible()
+	await expect(page.getByText(`Welcome, ${firstName}!`)).toBeVisible()
 
 	// internally, a user has been created:
 	await prisma.user.findUniqueOrThrow({
