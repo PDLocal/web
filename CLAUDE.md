@@ -64,6 +64,10 @@ Before running tests for the first time: `cp .env.example .env`
   open PRs, but merging is always the repository owner's job. Don't run
   `gh pr merge`, don't enable auto-merge, and don't push or merge directly into
   `main`.
+- **New issues go in the "MVP Tasks" project.** Always add every new GitHub
+  issue to the PDLocal org's "MVP Tasks" project (project number 1), e.g.
+  `gh issue create --project "MVP Tasks" ...`, or afterwards with
+  `gh project item-add 1 --owner PDLocal --url <issue-url>`.
 
 ## Architecture
 
@@ -87,7 +91,7 @@ top-level groups:
 - `settings/profile/` — user profile settings
 - `resources/` — resource-only routes: `healthcheck`, `theme-switch`, `images`,
   `download-user-data`
-- `users/` — user profiles and notes
+- `users/` — user profiles and user search
 
 Files suffixed `.server.ts` / `.client.ts` inside a route folder are co-located
 utilities, not routes.
@@ -103,7 +107,7 @@ utilities, not routes.
   `requireUserWithRole`)
 - `cache.server.ts` — two-layer cache: LRU in-memory + SQLite via
   `@epic-web/cachified`
-- `storage.server.ts` — Tigris (S3-compatible) file upload for user/note images
+- `storage.server.ts` — Tigris (S3-compatible) file upload for profile images
 - `session.server.ts` — cookie session storage
 - `toast.server.ts` — flash toast messages via session
 - `env.server.ts` — Zod-validated env vars; `getEnv()` returns the safe public
@@ -121,8 +125,8 @@ with `MOCK_`.
 ### Permissions (RBAC)
 
 Permissions follow the format `"action:entity"` or `"action:entity:access"`
-(e.g. `"update:note:own"`). Use
-`requireUserWithPermission(request, 'update:note:own')` in loaders/actions.
+(e.g. `"update:group:own"`). Use
+`requireUserWithPermission(request, 'update:group:own')` in loaders/actions.
 Roles and permissions are seeded in `prisma/seed.ts`.
 
 ### Caching
@@ -133,7 +137,7 @@ for persistence. In Vitest, `cache.server.ts` is replaced by
 
 ### File Storage (Images)
 
-User and note images are stored in Tigris object storage (S3-compatible). Keys
+User profile images are stored in Tigris object storage (S3-compatible). Keys
 are stored in the DB (`objectKey` field). The `resources/images` route serves
 them via `openimg`. Required env vars: `AWS_ACCESS_KEY_ID`,
 `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `AWS_ENDPOINT_URL_S3`, `BUCKET_NAME`.

@@ -26,7 +26,7 @@ export function useUser() {
 }
 
 type Action = 'create' | 'read' | 'update' | 'delete'
-type Entity = 'user' | 'note' | 'group'
+type Entity = 'user' | 'group'
 // 'member' sits between 'own' and 'any': associated with a specific group
 // (e.g. a member) but not the organizer of it. Only meaningful for 'group'.
 type Access = 'own' | 'member' | 'any' | 'own,any' | 'any,own'
