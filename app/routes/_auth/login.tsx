@@ -18,7 +18,7 @@ import {
 } from '#app/utils/connections.tsx'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
 import { getErrorMessage, useIsPending } from '#app/utils/misc.tsx'
-import { PasswordSchema, UsernameSchema } from '#app/utils/user-validation.ts'
+import { EmailSchema, PasswordSchema } from '#app/utils/user-validation.ts'
 import { type Route } from './+types/login.ts'
 import { handleNewSession } from './login.server.ts'
 
@@ -27,7 +27,7 @@ export const handle: SEOHandle = {
 }
 
 const LoginFormSchema = z.object({
-	username: UsernameSchema,
+	email: EmailSchema,
 	password: PasswordSchema,
 	redirectTo: z.string().optional(),
 	remember: z.boolean().optional(),
@@ -55,7 +55,7 @@ export async function action({ request }: Route.ActionArgs) {
 				if (!session) {
 					ctx.addIssue({
 						code: z.ZodIssueCode.custom,
-						message: 'Invalid username or password',
+						message: 'Invalid email or password',
 					})
 					return z.NEVER
 				}
@@ -114,14 +114,13 @@ export default function LoginPage({ actionData }: Route.ComponentProps) {
 						<Form method="POST" {...getFormProps(form)}>
 							<HoneypotInputs />
 							<Field
-								labelProps={{ children: 'Username' }}
+								labelProps={{ children: 'Email' }}
 								inputProps={{
-									...getInputProps(fields.username, { type: 'text' }),
+									...getInputProps(fields.email, { type: 'email' }),
 									autoFocus: true,
-									className: 'lowercase',
-									autoComplete: 'username',
+									autoComplete: 'email',
 								}}
-								errors={fields.username.errors}
+								errors={fields.email.errors}
 							/>
 
 							<Field
@@ -172,15 +171,13 @@ export default function LoginPage({ actionData }: Route.ComponentProps) {
 								</StatusButton>
 							</div>
 						</Form>
-						<hr className="my-4" />
-						<div className="flex flex-col gap-5">
+						<div className="mt-5 flex flex-col gap-5">
 							<PasskeyLogin
 								redirectTo={redirectTo}
 								remember={fields.remember.value === 'on'}
 							/>
 						</div>
-						<hr className="my-4" />
-						<ul className="flex flex-col gap-5">
+						<ul className="mt-5 flex flex-col gap-5">
 							{providerNames.map((providerName) => (
 								<li key={providerName}>
 									<ProviderConnectionForm
@@ -291,9 +288,13 @@ function PasskeyLogin({
 					<span>{passkeyMessage}</span>
 				</span>
 			</StatusButton>
-			<div className="mt-2">
-				<ErrorList errors={[error]} id="passkey-login-button-error" />
-			</div>
+			{/* Only take up space when there is an error, so the gap below the
+			    passkey button matches the gaps between the other buttons. */}
+			{error ? (
+				<div className="mt-2">
+					<ErrorList errors={[error]} id="passkey-login-button-error" />
+				</div>
+			) : null}
 		</form>
 	)
 }

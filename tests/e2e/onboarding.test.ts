@@ -48,9 +48,9 @@ const test = base.extend<{
 test('onboarding with link', async ({ page, navigate, getOnboardingData }) => {
 	const onboardingData = getOnboardingData()
 
-	// The header's "Log In" link is hidden pre-launch (only the waitlist
-	// signup is public), so this goes straight to the page it used to link to.
-	await navigate('/login')
+	await navigate('/')
+	await page.getByRole('link', { name: /log in/i }).click()
+	await expect(page).toHaveURL('/login')
 
 	const createAccountLink = page.getByRole('link', {
 		name: /create an account/i,
@@ -338,7 +338,7 @@ test('login as existing user', async ({ page, navigate, insertNewUser }) => {
 	const user = await insertNewUser({ password })
 	invariant(user.name, 'User name not found')
 	await navigate('/login')
-	await page.getByRole('textbox', { name: /username/i }).fill(user.username)
+	await page.getByRole('textbox', { name: /email/i }).fill(user.email)
 	await page.getByLabel(/^password$/i).fill(password)
 	await page.getByRole('button', { name: /log in/i }).click()
 	await expect(page).toHaveURL(`/`)
@@ -390,11 +390,11 @@ test('reset password with a link', async ({
 	await page.getByRole('button', { name: /reset password/i }).click()
 
 	await expect(page).toHaveURL('/login')
-	await page.getByRole('textbox', { name: /username/i }).fill(user.username)
+	await page.getByRole('textbox', { name: /email/i }).fill(user.email)
 	await page.getByLabel(/^password$/i).fill(originalPassword)
 	await page.getByRole('button', { name: /log in/i }).click()
 
-	await expect(page.getByText(/invalid username or password/i)).toBeVisible()
+	await expect(page.getByText(/invalid email or password/i)).toBeVisible()
 
 	await page.getByLabel(/^password$/i).fill(newPassword)
 	await page.getByRole('button', { name: /log in/i }).click()
