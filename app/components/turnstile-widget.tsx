@@ -12,8 +12,33 @@ declare global {
 				},
 			) => string
 			reset: (widgetId: string) => void
+			remove: (widgetId: string) => void
 		}
 	}
+}
+
+const SCRIPT_SRC =
+	'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+
+let scriptPromise: Promise<void> | null = null
+
+function loadTurnstileScript(nonce: string) {
+	if (window.turnstile) return Promise.resolve()
+	scriptPromise ??= new Promise<void>((resolve, reject) => {
+		const script = document.createElement('script')
+		script.src = SCRIPT_SRC
+		script.async = true
+		if (nonce) script.nonce = nonce
+		script.addEventListener('load', () => resolve())
+		script.addEventListener('error', () => {
+			scriptPromise = null
+			reject(new Error('Failed to load Cloudflare Turnstile'))
+		})
+		document.head.appendChild(script)
+	}).catch((error: unknown) => {
+		console.error(error)
+	})
+	return scriptPromise
 }
 
 // Explicit (not auto-render) Turnstile: auto-render scans the DOM once on
@@ -22,6 +47,12 @@ declare global {
 // render itself, taking the just-injected widget with it — this caused every
 // submit to fail with a missing token). Rendering explicitly into a ref'd div
 // that React never touches the children of sidesteps that.
+//
+// The script is injected from an effect rather than rendered as a <script>
+// tag: React never executes a <script> it adds during client-side
+// navigation, so arriving at /signup from the "Create an account" link on
+// /login left window.turnstile undefined and every submit failed with
+// "Turnstile: missing token". A full page load happened to work.
 //
 // `resetSignal`: Turnstile tokens are single-use, so after any submission
 // attempt resolves (success or failure) the consumed token can't be reused.
@@ -39,9 +70,10 @@ export function TurnstileWidget({
 	const widgetIdRef = useRef<string | null>(null)
 
 	useEffect(() => {
-		function render() {
-			if (!containerRef.current || !window.turnstile || widgetIdRef.current)
-				return
+		let cancelled = false
+		void loadTurnstileScript(nonce).then(() => {
+			if (cancelled || !containerRef.current || !window.turnstile) return
+			if (widgetIdRef.current) return
 			widgetIdRef.current = window.turnstile.render(containerRef.current, {
 				sitekey: siteKey,
 				// Stay invisible for the common case (the non-interactive check
@@ -49,18 +81,15 @@ export function TurnstileWidget({
 				// actual interactive challenge is needed.
 				appearance: 'interaction-only',
 			})
+		})
+		return () => {
+			cancelled = true
+			if (widgetIdRef.current && window.turnstile) {
+				window.turnstile.remove(widgetIdRef.current)
+			}
+			widgetIdRef.current = null
 		}
-
-		if (window.turnstile) {
-			render()
-			return
-		}
-		const script = document.querySelector<HTMLScriptElement>(
-			'script[src^="https://challenges.cloudflare.com/turnstile"]',
-		)
-		script?.addEventListener('load', render)
-		return () => script?.removeEventListener('load', render)
-	}, [siteKey])
+	}, [siteKey, nonce])
 
 	const isFirstRender = useRef(true)
 	useEffect(() => {
@@ -73,14 +102,5 @@ export function TurnstileWidget({
 		}
 	}, [resetSignal])
 
-	return (
-		<>
-			<div ref={containerRef} />
-			<script
-				defer
-				src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-				nonce={nonce}
-			/>
-		</>
-	)
+	return <div ref={containerRef} />
 }
