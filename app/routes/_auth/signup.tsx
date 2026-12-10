@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { SignupEmail } from '#app/components/emails/signup-email.tsx'
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { ErrorList, Field } from '#app/components/forms.tsx'
+import { TurnstileWidget } from '#app/components/turnstile-widget.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
 import { requireAnonymous } from '#app/utils/auth.server.ts'
 import {
@@ -17,6 +18,7 @@ import { prisma } from '#app/utils/db.server.ts'
 import { sendEmail } from '#app/utils/email.server.ts'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
 import { useIsPending } from '#app/utils/misc.tsx'
+import { verifyTurnstile } from '#app/utils/turnstile.server.ts'
 import { EmailSchema } from '#app/utils/user-validation.ts'
 import { type Route } from './+types/signup.ts'
 import { prepareVerification } from './verify.server.ts'
@@ -31,13 +33,17 @@ const SignupSchema = z.object({
 
 export async function loader({ request }: Route.LoaderArgs) {
 	await requireAnonymous(request)
-	return null
+	return { turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? '' }
 }
 
 export async function action({ request }: Route.ActionArgs) {
 	const formData = await request.formData()
 
 	await checkHoneypot(formData)
+	// Bots were submitting this form with real people's addresses, sending
+	// each of them a "Welcome to PD Local" email (#16). The honeypot alone
+	// doesn't stop bots that render the form, same as on the waitlist (#13).
+	await verifyTurnstile(formData, request)
 
 	const submission = await parseWithZod(formData, {
 		schema: SignupSchema.superRefine(async (data, ctx) => {
@@ -94,7 +100,10 @@ export const meta: Route.MetaFunction = () => {
 	return [{ title: 'Sign Up | PD Local' }]
 }
 
-export default function SignupRoute({ actionData }: Route.ComponentProps) {
+export default function SignupRoute({
+	loaderData,
+	actionData,
+}: Route.ComponentProps) {
 	const isPending = useIsPending()
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')
@@ -121,6 +130,10 @@ export default function SignupRoute({ actionData }: Route.ComponentProps) {
 			<div className="mx-auto mt-16 max-w-sm min-w-full sm:min-w-[368px]">
 				<Form method="POST" {...getFormProps(form)}>
 					<HoneypotInputs />
+					<TurnstileWidget
+						siteKey={loaderData.turnstileSiteKey}
+						resetSignal={actionData}
+					/>
 					<Field
 						labelProps={{
 							htmlFor: fields.email.id,
