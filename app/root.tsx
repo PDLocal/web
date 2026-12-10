@@ -19,8 +19,7 @@ import { GeneralErrorBoundary } from './components/error-boundary.tsx'
 import { EpicProgress } from './components/progress-bar.tsx'
 import { SearchBar } from './components/search-bar.tsx'
 import { useToast } from './components/toaster.tsx'
-// Uncomment when the "Log In" button in the header comes back.
-// import { Button } from './components/ui/button.tsx'
+import { Button } from './components/ui/button.tsx'
 import { href as iconsHref } from './components/ui/icon.tsx'
 import { EpicToaster } from './components/ui/sonner.tsx'
 import { UserDropdown } from './components/user-dropdown.tsx'
@@ -42,7 +41,7 @@ import { useNonce } from './utils/nonce-provider.ts'
 import { type Theme, getTheme } from './utils/theme.server.ts'
 import { makeTimings, time } from './utils/timing.server.ts'
 import { getToast } from './utils/toast.server.ts'
-import { useOptionalUser } from './utils/user.ts'
+import { MEMBERSHIP_STATUS, useOptionalUser } from './utils/user.ts'
 
 export const links: Route.LinksFunction = () => {
 	return [
@@ -99,6 +98,16 @@ export async function loader({ request }: Route.LoaderArgs) {
 									permissions: {
 										select: { entity: true, action: true, access: true },
 									},
+								},
+							},
+							// Only approved memberships count; pending/denied rows
+							// must never grant member or organizer status.
+							memberships: {
+								where: { status: MEMBERSHIP_STATUS.approved },
+								select: {
+									groupId: true,
+									isOrganizer: true,
+									group: { select: { name: true } },
 								},
 							},
 						},
@@ -217,12 +226,11 @@ function App() {
 						<div className="flex items-center gap-10">
 							{user ? (
 								<UserDropdown />
-							) : // Hidden pre-launch: public account creation isn't live yet,
-							// only the waitlist is. Uncomment once real accounts ship.
-							// <Button asChild variant="default" size="lg">
-							// 	<Link to="/login">Log In</Link>
-							// </Button>
-							null}
+							) : (
+								<Button asChild variant="default" size="lg">
+									<Link to="/login">Log In</Link>
+								</Button>
+							)}
 						</div>
 						<div className="block w-full sm:hidden">{searchBar}</div>
 					</nav>

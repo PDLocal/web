@@ -54,6 +54,17 @@ npx prisma studio
 
 Before running tests for the first time: `cp .env.example .env`
 
+## Git Workflow
+
+- **Branch names:** `<assignee>-<issueid>-<brief-description>`, all lowercase
+  and hyphenated, e.g. `pblackwood-9-add-memberships`. The assignee is the
+  GitHub username of the issue's assignee, and the issue id is the GitHub issue
+  number the branch works on.
+- **Never merge pull requests.** Agents may create branches, commit, push, and
+  open PRs, but merging is always the repository owner's job. Don't run
+  `gh pr merge`, don't enable auto-merge, and don't push or merge directly into
+  `main`.
+
 ## Architecture
 
 ### Server Entry & Request Pipeline

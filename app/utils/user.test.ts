@@ -1,5 +1,11 @@
 import { expect, test } from 'vitest'
-import { userHasPermission, userHasRole } from './user.ts'
+import {
+	getUserTier,
+	isGroupMember,
+	isGroupOrganizer,
+	userHasPermission,
+	userHasRole,
+} from './user.ts'
 
 function userWithPermissions(
 	...permissions: Array<{ action: string; entity: string; access: string }>
@@ -58,4 +64,59 @@ test('userHasRole checks the new organizer role like any other', () => {
 	expect(userHasRole(organizer, 'organizer')).toBe(true)
 	expect(userHasRole(organizer, 'admin')).toBe(false)
 	expect(userHasRole(null, 'organizer')).toBe(false)
+})
+
+function userWithMemberships(
+	...memberships: Array<{ groupId: string; isOrganizer: boolean }>
+) {
+	return {
+		roles: [{ name: 'user', permissions: [] }],
+		memberships: memberships.map((m) => ({ ...m, group: { name: m.groupId } })),
+	}
+}
+
+test('isGroupMember is per-group and counts organizers', () => {
+	const user = userWithMemberships(
+		{ groupId: 'g1', isOrganizer: false },
+		{ groupId: 'g2', isOrganizer: true },
+	)
+	expect(isGroupMember(user, 'g1')).toBe(true)
+	expect(isGroupMember(user, 'g2')).toBe(true)
+	expect(isGroupMember(user, 'g3')).toBe(false)
+	expect(isGroupMember(null, 'g1')).toBe(false)
+	expect(isGroupMember(undefined, 'g1')).toBe(false)
+})
+
+test('isGroupOrganizer is per-group', () => {
+	const user = userWithMemberships(
+		{ groupId: 'g1', isOrganizer: false },
+		{ groupId: 'g2', isOrganizer: true },
+	)
+	expect(isGroupOrganizer(user, 'g1')).toBe(false)
+	expect(isGroupOrganizer(user, 'g2')).toBe(true)
+	expect(isGroupOrganizer(user, 'g3')).toBe(false)
+	expect(isGroupOrganizer(null, 'g2')).toBe(false)
+})
+
+test('getUserTier returns the highest tier from issue #9', () => {
+	expect(getUserTier(null)).toBe('anonymous')
+	expect(getUserTier(undefined)).toBe('anonymous')
+	expect(getUserTier(userWithMemberships())).toBe('registered')
+	expect(
+		getUserTier(userWithMemberships({ groupId: 'g1', isOrganizer: false })),
+	).toBe('member')
+	expect(
+		getUserTier(
+			userWithMemberships(
+				{ groupId: 'g1', isOrganizer: false },
+				{ groupId: 'g2', isOrganizer: true },
+			),
+		),
+	).toBe('organizer')
+	expect(
+		getUserTier({
+			roles: [{ name: 'admin', permissions: [] }],
+			memberships: [],
+		}),
+	).toBe('admin')
 })
