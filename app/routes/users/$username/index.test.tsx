@@ -5,7 +5,7 @@ import { faker } from '@faker-js/faker'
 import { render, screen } from '@testing-library/react'
 import { createRoutesStub } from 'react-router'
 import setCookieParser from 'set-cookie-parser'
-import { test } from 'vitest'
+import { expect, test } from 'vitest'
 import { loader as rootLoader } from '#app/root.tsx'
 import { getSessionExpirationDate, sessionKey } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
@@ -35,7 +35,8 @@ test('The user profile when not logged in as self', async () => {
 
 	await screen.findByRole('heading', { level: 1, name: user.name! })
 	await screen.findByRole('img', { name: user.name! })
-	await screen.findByRole('link', { name: `${user.name}'s notes` })
+	expect(screen.queryByRole('link', { name: /notes/i })).toBeNull()
+	expect(screen.queryByRole('link', { name: /edit profile/i })).toBeNull()
 })
 
 test('The user profile when logged in as self', async () => {
@@ -92,6 +93,6 @@ test('The user profile when logged in as self', async () => {
 	await screen.findByRole('heading', { level: 1, name: user.name! })
 	await screen.findByRole('img', { name: user.name! })
 	await screen.findByRole('button', { name: /logout/i })
-	await screen.findByRole('link', { name: /my notes/i })
 	await screen.findByRole('link', { name: /edit profile/i })
+	expect(screen.queryByRole('link', { name: /notes/i })).toBeNull()
 })
