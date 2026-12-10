@@ -5,6 +5,7 @@ import {
 import { requireUserId } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { getDomainUrl, getErrorMessage } from '#app/utils/misc.tsx'
+import { getUserFullName } from '#app/utils/user.ts'
 import { type Route } from './+types/registration.ts'
 import {
 	PasskeyCookieSchema,
@@ -21,16 +22,16 @@ export async function loader({ request }: Route.LoaderArgs) {
 	})
 	const user = await prisma.user.findUniqueOrThrow({
 		where: { id: userId },
-		select: { email: true, name: true, username: true },
+		select: { email: true, firstName: true, lastName: true },
 	})
 
 	const config = getWebAuthnConfig(request)
 	const options = await generateRegistrationOptions({
 		rpName: config.rpName,
 		rpID: config.rpID,
-		userName: user.username,
+		userName: user.email,
 		userID: new TextEncoder().encode(userId),
-		userDisplayName: user.name ?? user.email,
+		userDisplayName: getUserFullName(user),
 		attestationType: 'none',
 		excludeCredentials: passkeys,
 		authenticatorSelection: {

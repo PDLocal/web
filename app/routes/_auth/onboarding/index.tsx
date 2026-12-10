@@ -13,15 +13,14 @@ import {
 	sessionKey,
 	signup,
 } from '#app/utils/auth.server.ts'
-import { prisma } from '#app/utils/db.server.ts'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
 import { useIsPending } from '#app/utils/misc.tsx'
 import { authSessionStorage } from '#app/utils/session.server.ts'
 import { redirectWithToast } from '#app/utils/toast.server.ts'
 import {
-	NameSchema,
+	FirstNameSchema,
+	LastNameSchema,
 	PasswordAndConfirmPasswordSchema,
-	UsernameSchema,
 } from '#app/utils/user-validation.ts'
 import { verifySessionStorage } from '#app/utils/verification.server.ts'
 import { type Route } from './+types/index.ts'
@@ -30,8 +29,8 @@ export const onboardingEmailSessionKey = 'onboardingEmail'
 
 const SignupFormSchema = z
 	.object({
-		username: UsernameSchema,
-		name: NameSchema,
+		firstName: FirstNameSchema,
+		lastName: LastNameSchema,
 		agreeToTermsOfServiceAndPrivacyPolicy: z.boolean({
 			required_error:
 				'You must agree to the terms of service and privacy policy',
@@ -65,18 +64,6 @@ export async function action({ request }: Route.ActionArgs) {
 	const submission = await parseWithZod(formData, {
 		schema: (intent) =>
 			SignupFormSchema.superRefine(async (data, ctx) => {
-				const existingUser = await prisma.user.findUnique({
-					where: { username: data.username },
-					select: { id: true },
-				})
-				if (existingUser) {
-					ctx.addIssue({
-						path: ['username'],
-						code: z.ZodIssueCode.custom,
-						message: 'A user already exists with this username',
-					})
-					return
-				}
 				const isCommonPassword = await checkIsCommonPassword(data.password)
 				if (isCommonPassword) {
 					ctx.addIssue({
@@ -167,21 +154,24 @@ export default function OnboardingRoute({
 				>
 					<HoneypotInputs />
 					<Field
-						labelProps={{ htmlFor: fields.username.id, children: 'Username' }}
-						inputProps={{
-							...getInputProps(fields.username, { type: 'text' }),
-							autoComplete: 'username',
-							className: 'lowercase',
+						labelProps={{
+							htmlFor: fields.firstName.id,
+							children: 'First name',
 						}}
-						errors={fields.username.errors}
+						inputProps={{
+							...getInputProps(fields.firstName, { type: 'text' }),
+							autoComplete: 'given-name',
+							autoFocus: true,
+						}}
+						errors={fields.firstName.errors}
 					/>
 					<Field
-						labelProps={{ htmlFor: fields.name.id, children: 'Name' }}
+						labelProps={{ htmlFor: fields.lastName.id, children: 'Last name' }}
 						inputProps={{
-							...getInputProps(fields.name, { type: 'text' }),
-							autoComplete: 'name',
+							...getInputProps(fields.lastName, { type: 'text' }),
+							autoComplete: 'family-name',
 						}}
-						errors={fields.name.errors}
+						errors={fields.lastName.errors}
 					/>
 					<Field
 						labelProps={{ htmlFor: fields.password.id, children: 'Password' }}

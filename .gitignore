@@ -28,3 +28,9 @@ node_modules
 
 # IDEs
 .idea/
+
+# SQLite files (e.g. production backups) must never be committed
+*.db
+*.db-shm
+*.db-wal
+*.db-journal

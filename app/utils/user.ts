@@ -132,3 +132,10 @@ export function getUserTier(
 	if (user.memberships.length > 0) return 'member'
 	return 'registered'
 }
+
+type UserNames = { firstName: string; lastName: string }
+
+/** "Kody Dodds": the full name, for profiles, alt text and search results. */
+export function getUserFullName(user: UserNames) {
+	return `${user.firstName} ${user.lastName}`.trim()
+}

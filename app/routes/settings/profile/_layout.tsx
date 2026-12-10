@@ -22,7 +22,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 	const userId = await requireUserId(request)
 	const user = await prisma.user.findUnique({
 		where: { id: userId },
-		select: { username: true },
+		select: { id: true },
 	})
 	invariantResponse(user, 'User not found', { status: 404 })
 	return {}
@@ -52,10 +52,7 @@ export default function EditUserProfile() {
 			<div className="container">
 				<ul className="flex gap-3">
 					<li>
-						<Link
-							className="text-muted-foreground"
-							to={`/users/${user.username}`}
-						>
+						<Link className="text-muted-foreground" to={`/users/${user.id}`}>
 							Profile
 						</Link>
 					</li>

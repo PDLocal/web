@@ -11,30 +11,33 @@ import { getSessionExpirationDate, sessionKey } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { authSessionStorage } from '#app/utils/session.server.ts'
 import { createUser, getUserImages } from '#tests/db-utils.ts'
-import { default as UsernameRoute, loader } from './index.tsx'
+import { default as ProfileRoute, loader } from './index.tsx'
 
 test('The user profile when not logged in as self', async () => {
 	const userImages = await getUserImages()
 	const userImage =
 		userImages[faker.number.int({ min: 0, max: userImages.length - 1 })]
 	const user = await prisma.user.create({
-		select: { id: true, username: true, name: true },
+		select: { id: true, firstName: true, lastName: true },
 		data: { ...createUser(), image: { create: userImage } },
 	})
 	const App = createRoutesStub([
 		{
-			path: '/users/:username',
-			Component: UsernameRoute,
+			path: '/users/:userId',
+			Component: ProfileRoute,
 			loader,
 			HydrateFallback: () => <div>Loading...</div>,
 		},
 	])
 
-	const routeUrl = `/users/${user.username}`
+	const routeUrl = `/users/${user.id}`
 	render(<App initialEntries={[routeUrl]} />)
 
-	await screen.findByRole('heading', { level: 1, name: user.name! })
-	await screen.findByRole('img', { name: user.name! })
+	await screen.findByRole('heading', {
+		level: 1,
+		name: `${user.firstName} ${user.lastName}`,
+	})
+	await screen.findByRole('img', { name: `${user.firstName} ${user.lastName}` })
 	expect(screen.queryByRole('link', { name: /edit profile/i })).toBeNull()
 })
 
@@ -43,7 +46,7 @@ test('The user profile when logged in as self', async () => {
 	const userImage =
 		userImages[faker.number.int({ min: 0, max: userImages.length - 1 })]
 	const user = await prisma.user.create({
-		select: { id: true, username: true, name: true },
+		select: { id: true, firstName: true, lastName: true },
 		data: { ...createUser(), image: { create: userImage } },
 	})
 	const session = await prisma.session.create({
@@ -74,8 +77,8 @@ test('The user profile when logged in as self', async () => {
 			HydrateFallback: () => <div>Loading...</div>,
 			children: [
 				{
-					path: 'users/:username',
-					Component: UsernameRoute,
+					path: 'users/:userId',
+					Component: ProfileRoute,
 					loader: async (args) => {
 						// add the cookie header to the request
 						args.request.headers.set('cookie', cookieHeader)
@@ -86,11 +89,14 @@ test('The user profile when logged in as self', async () => {
 		},
 	])
 
-	const routeUrl = `/users/${user.username}`
+	const routeUrl = `/users/${user.id}`
 	render(<App initialEntries={[routeUrl]} />)
 
-	await screen.findByRole('heading', { level: 1, name: user.name! })
-	await screen.findByRole('img', { name: user.name! })
+	await screen.findByRole('heading', {
+		level: 1,
+		name: `${user.firstName} ${user.lastName}`,
+	})
+	await screen.findByRole('img', { name: `${user.firstName} ${user.lastName}` })
 	await screen.findByRole('button', { name: /logout/i })
 	await screen.findByRole('link', { name: /edit profile/i })
 })

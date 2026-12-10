@@ -1,14 +1,8 @@
 import { invariant } from '@epic-web/invariant'
 import { faker } from '@faker-js/faker'
 import { prisma } from '#app/utils/db.server.ts'
-import {
-	normalizeEmail,
-	normalizeUsername,
-} from '#app/utils/providers/provider.ts'
-import {
-	USERNAME_MAX_LENGTH,
-	USERNAME_MIN_LENGTH,
-} from '#app/utils/user-validation.ts'
+import { normalizeEmail, splitFullName } from '#app/utils/providers/provider.ts'
+import { NAME_MAX_LENGTH } from '#app/utils/user-validation.ts'
 import { readEmail } from '#tests/mocks/utils.ts'
 import {
 	createUser,
@@ -26,8 +20,8 @@ function extractUrl(text: string) {
 
 const test = base.extend<{
 	getOnboardingData(): {
-		username: string
-		name: string
+		firstName: string
+		lastName: string
 		email: string
 		password: string
 	}
@@ -41,7 +35,7 @@ const test = base.extend<{
 			}
 			return onboardingData
 		})
-		await prisma.user.deleteMany({ where: { username: userData.username } })
+		await prisma.user.deleteMany({ where: { email: userData.email } })
 	},
 })
 
@@ -84,10 +78,12 @@ test('onboarding with link', async ({ page, navigate, getOnboardingData }) => {
 
 	await expect(page).toHaveURL(`/onboarding`)
 	await page
-		.getByRole('textbox', { name: /^username/i })
-		.fill(onboardingData.username)
+		.getByRole('textbox', { name: /^first name/i })
+		.fill(onboardingData.firstName)
 
-	await page.getByRole('textbox', { name: /^name/i }).fill(onboardingData.name)
+	await page
+		.getByRole('textbox', { name: /^last name/i })
+		.fill(onboardingData.lastName)
 
 	await page.getByLabel(/^password/i).fill(onboardingData.password)
 
@@ -103,10 +99,27 @@ test('onboarding with link', async ({ page, navigate, getOnboardingData }) => {
 
 	await expect(page).toHaveURL(`/`)
 
+	// the header button shows the first name only
+	await expect(page.getByRole('link', { name: 'User menu' })).toHaveText(
+		onboardingData.firstName,
+	)
+
 	await page.getByRole('link', { name: 'User menu' }).click()
 	await page.getByRole('menuitem', { name: /profile/i }).click()
 
-	await expect(page).toHaveURL(`/users/${onboardingData.username}`)
+	const newUser = await prisma.user.findUniqueOrThrow({
+		where: { email: onboardingData.email },
+		select: { id: true, firstName: true, lastName: true },
+	})
+	expect(newUser.firstName).toBe(onboardingData.firstName)
+	expect(newUser.lastName).toBe(onboardingData.lastName)
+	await expect(page).toHaveURL(`/users/${newUser.id}`)
+	await expect(
+		page.getByRole('heading', {
+			level: 1,
+			name: `${onboardingData.firstName} ${onboardingData.lastName}`,
+		}),
+	).toBeVisible()
 
 	await page.getByRole('link', { name: 'User menu' }).click()
 	await page.getByRole('menuitem', { name: /logout/i }).click()
@@ -167,12 +180,12 @@ test('completes onboarding after GitHub OAuth given valid user details', async (
 
 	// fields are pre-populated for the user, so we only need to accept
 	// terms of service and hit the 'crete an account' button
-	const usernameInput = page.getByRole('textbox', { name: /username/i })
-	await expect(usernameInput).toHaveValue(
-		normalizeUsername(ghUser.profile.login),
+	const { firstName, lastName } = splitFullName(ghUser.profile.name)
+	await expect(page.getByRole('textbox', { name: /^first name/i })).toHaveValue(
+		firstName,
 	)
-	await expect(page.getByRole('textbox', { name: /^name/i })).toHaveValue(
-		ghUser.profile.name,
+	await expect(page.getByRole('textbox', { name: /^last name/i })).toHaveValue(
+		lastName,
 	)
 	const createAccountButton = page.getByRole('button', {
 		name: /create an account/i,
@@ -207,13 +220,12 @@ test('logs user in after GitHub OAuth if they are already registered', async ({
 		}),
 	).toBeNull()
 	// ... and create one:
-	const name = faker.person.fullName()
 	const user = await prisma.user.create({
-		select: { id: true, name: true },
+		select: { id: true },
 		data: {
 			email: normalizeEmail(ghUser.primaryEmail),
-			username: normalizeUsername(ghUser.profile.login),
-			name,
+			firstName: faker.person.firstName(),
+			lastName: faker.person.lastName(),
 		},
 	})
 
@@ -258,7 +270,7 @@ test('shows help texts on entering invalid details on onboarding page after GitH
 		page.getByText(new RegExp(`welcome aboard ${ghUser.primaryEmail}`, 'i')),
 	).toBeVisible()
 
-	const usernameInput = page.getByRole('textbox', { name: /username/i })
+	const lastNameInput = page.getByRole('textbox', { name: /^last name/i })
 
 	// notice, how button is currently in 'idle' (neutral) state and so has got no companion
 	const createAccountButton = page.getByRole('button', {
@@ -267,17 +279,13 @@ test('shows help texts on entering invalid details on onboarding page after GitH
 	await expect(createAccountButton.getByRole('status')).not.toBeVisible()
 	await expect(createAccountButton.getByText('error')).not.toBeAttached()
 
-	// invalid chars in username
-	await usernameInput.fill('U$er_name') // $ is invalid char, see app/utils/user-validation.ts.
+	// empty last name (it's required for accounts)
+	await lastNameInput.fill('')
 	await createAccountButton.click()
 
 	await expect(createAccountButton.getByRole('status')).toBeVisible()
 	await expect(createAccountButton.getByText('error')).toBeAttached()
-	await expect(
-		page.getByText(
-			/username can only include letters, numbers, and underscores/i,
-		),
-	).toBeVisible()
+	await expect(page.getByText(/last name is required/i)).toBeVisible()
 	// but we also never checked that privacy consent box
 	await expect(
 		page.getByText(
@@ -286,34 +294,15 @@ test('shows help texts on entering invalid details on onboarding page after GitH
 	).toBeVisible()
 	await expect(page).toHaveURL(/\/onboarding\/github/)
 
-	// empty username
-	await usernameInput.fill('')
-	await createAccountButton.click()
-	await expect(page.getByText(/username is required/i)).toBeVisible()
-	await expect(page).toHaveURL(/\/onboarding\/github/)
-
-	// too short username
-	await usernameInput.fill(
-		faker.string.alphanumeric({ length: USERNAME_MIN_LENGTH - 1 }),
-	)
-	await createAccountButton.click()
-	await expect(page.getByText(/username is too short/i)).toBeVisible()
-
-	// too long username
-	await usernameInput.fill(
-		faker.string.alphanumeric({
-			length: USERNAME_MAX_LENGTH + 1,
-		}),
-	)
+	// too long last name
+	await lastNameInput.fill('x'.repeat(NAME_MAX_LENGTH + 1))
 	// we are truncating the user's input
-	expect(await usernameInput.inputValue()).toHaveLength(USERNAME_MAX_LENGTH)
+	expect(await lastNameInput.inputValue()).toHaveLength(NAME_MAX_LENGTH)
 	await createAccountButton.click()
-	await expect(page.getByText(/username is too long/i)).not.toBeVisible()
+	await expect(page.getByText(/last name is too long/i)).not.toBeVisible()
 
 	// still unchecked 'terms of service' checkbox
-	await usernameInput.fill(
-		normalizeUsername(`U5er_name_0k_${faker.person.lastName()}`),
-	)
+	await lastNameInput.fill(faker.person.lastName())
 	await createAccountButton.click()
 	await expect(
 		page.getByText(/must agree to the terms of service and privacy policy/i),
@@ -336,7 +325,6 @@ test('shows help texts on entering invalid details on onboarding page after GitH
 test('login as existing user', async ({ page, navigate, insertNewUser }) => {
 	const password = faker.internet.password()
 	const user = await insertNewUser({ password })
-	invariant(user.name, 'User name not found')
 	await navigate('/login')
 	await page.getByRole('textbox', { name: /email/i }).fill(user.email)
 	await page.getByLabel(/^password$/i).fill(password)
@@ -353,7 +341,6 @@ test('reset password with a link', async ({
 }) => {
 	const originalPassword = faker.internet.password()
 	const user = await insertNewUser({ password: originalPassword })
-	invariant(user.name, 'User name not found')
 	await navigate('/login')
 
 	await page.getByRole('link', { name: /forgot password/i }).click()
@@ -362,7 +349,7 @@ test('reset password with a link', async ({
 	await expect(
 		page.getByRole('heading', { name: /forgot password/i }),
 	).toBeVisible()
-	await page.getByRole('textbox', { name: /username/i }).fill(user.username)
+	await page.getByRole('textbox', { name: /email/i }).fill(user.email)
 	await page.getByRole('button', { name: /recover password/i }).click()
 	await expect(page.getByText(/check your email/i)).toBeVisible()
 
@@ -418,7 +405,7 @@ test('reset password with a short code', async ({
 	await expect(
 		page.getByRole('heading', { name: /forgot password/i }),
 	).toBeVisible()
-	await page.getByRole('textbox', { name: /username/i }).fill(user.username)
+	await page.getByRole('textbox', { name: /email/i }).fill(user.email)
 	await page.getByRole('button', { name: /recover password/i }).click()
 	await expect(page.getByText(/check your email/i)).toBeVisible()
 

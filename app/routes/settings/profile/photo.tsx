@@ -18,6 +18,7 @@ import {
 	useIsPending,
 } from '#app/utils/misc.tsx'
 import { uploadProfileImage } from '#app/utils/storage.server.ts'
+import { getUserFullName } from '#app/utils/user.ts'
 import { type Route } from './+types/photo.ts'
 import { type BreadcrumbHandle } from './_layout.tsx'
 
@@ -54,8 +55,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 		where: { id: userId },
 		select: {
 			id: true,
-			name: true,
-			username: true,
+			firstName: true,
+			lastName: true,
 			image: { select: { objectKey: true } },
 		},
 	})
@@ -147,7 +148,7 @@ export default function PhotoRoute({
 							: '')
 					}
 					className="size-52 rounded-full object-cover"
-					alt={loaderData.user?.name ?? loaderData.user?.username}
+					alt={loaderData.user ? getUserFullName(loaderData.user) : ''}
 				/>
 				<ErrorList errors={fields.photoFile.errors} id={fields.photoFile.id} />
 				<div className="flex gap-4">

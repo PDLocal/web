@@ -2,7 +2,7 @@ import { Img } from 'openimg/react'
 import { useRef } from 'react'
 import { Link, Form } from 'react-router'
 import { getUserImgSrc } from '#app/utils/misc.tsx'
-import { useUser } from '#app/utils/user.ts'
+import { getUserFullName, useUser } from '#app/utils/user.ts'
 import { Button } from './ui/button'
 import {
 	DropdownMenu,
@@ -21,7 +21,7 @@ export function UserDropdown() {
 			<DropdownMenuTrigger asChild>
 				<Button asChild variant="secondary">
 					<Link
-						to={`/users/${user.username}`}
+						to={`/users/${user.id}`}
 						// this is for progressive enhancement
 						onClick={(e) => e.preventDefault()}
 						className="flex items-center gap-2"
@@ -29,22 +29,20 @@ export function UserDropdown() {
 					>
 						<Img
 							className="size-8 rounded-full object-cover"
-							alt={user.name ?? user.username}
+							alt={getUserFullName(user)}
 							src={getUserImgSrc(user.image?.objectKey)}
 							width={256}
 							height={256}
 							aria-hidden="true"
 						/>
-						<span className="text-body-sm font-bold">
-							{user.name ?? user.username}
-						</span>
+						<span className="text-body-sm font-bold">{user.firstName}</span>
 					</Link>
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuPortal>
 				<DropdownMenuContent sideOffset={8} align="end">
 					<DropdownMenuItem asChild>
-						<Link prefetch="intent" to={`/users/${user.username}`}>
+						<Link prefetch="intent" to={`/users/${user.id}`}>
 							<Icon className="text-body-md" name="avatar">
 								Profile
 							</Icon>

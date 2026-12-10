@@ -89,8 +89,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 					prisma.user.findUnique({
 						select: {
 							id: true,
-							name: true,
-							username: true,
+							firstName: true,
+							lastName: true,
 							image: { select: { objectKey: true } },
 							roles: {
 								select: {

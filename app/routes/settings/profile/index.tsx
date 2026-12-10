@@ -14,7 +14,8 @@ import { prisma } from '#app/utils/db.server.ts'
 import { getUserImgSrc, useDoubleCheck } from '#app/utils/misc.tsx'
 import { authSessionStorage } from '#app/utils/session.server.ts'
 import { redirectWithToast } from '#app/utils/toast.server.ts'
-import { NameSchema, UsernameSchema } from '#app/utils/user-validation.ts'
+import { FirstNameSchema, LastNameSchema } from '#app/utils/user-validation.ts'
+import { getUserFullName } from '#app/utils/user.ts'
 import { type Route } from './+types/index.ts'
 import { twoFAVerificationType } from './two-factor/_layout.tsx'
 
@@ -23,8 +24,8 @@ export const handle: SEOHandle = {
 }
 
 const ProfileFormSchema = z.object({
-	name: NameSchema.nullable().default(null),
-	username: UsernameSchema,
+	firstName: FirstNameSchema,
+	lastName: LastNameSchema,
 })
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -33,8 +34,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 		where: { id: userId },
 		select: {
 			id: true,
-			name: true,
-			username: true,
+			firstName: true,
+			lastName: true,
 			email: true,
 			image: {
 				select: { objectKey: true },
@@ -104,7 +105,7 @@ export default function EditUserProfile({ loaderData }: Route.ComponentProps) {
 				<div className="relative size-52">
 					<Img
 						src={getUserImgSrc(loaderData.user.image?.objectKey)}
-						alt={loaderData.user.name ?? loaderData.user.username}
+						alt={getUserFullName(loaderData.user)}
 						className="h-full w-full rounded-full object-cover"
 						width={832}
 						height={832}
@@ -180,22 +181,7 @@ export default function EditUserProfile({ loaderData }: Route.ComponentProps) {
 }
 
 async function profileUpdateAction({ userId, formData }: ProfileActionArgs) {
-	const submission = await parseWithZod(formData, {
-		async: true,
-		schema: ProfileFormSchema.superRefine(async ({ username }, ctx) => {
-			const existingUsername = await prisma.user.findUnique({
-				where: { username },
-				select: { id: true },
-			})
-			if (existingUsername && existingUsername.id !== userId) {
-				ctx.addIssue({
-					path: ['username'],
-					code: z.ZodIssueCode.custom,
-					message: 'A user already exists with this username',
-				})
-			}
-		}),
-	})
+	const submission = parseWithZod(formData, { schema: ProfileFormSchema })
 	if (submission.status !== 'success') {
 		return data(
 			{ result: submission.reply() },
@@ -203,15 +189,12 @@ async function profileUpdateAction({ userId, formData }: ProfileActionArgs) {
 		)
 	}
 
-	const { username, name } = submission.value
+	const { firstName, lastName } = submission.value
 
 	await prisma.user.update({
-		select: { username: true },
+		select: { id: true },
 		where: { id: userId },
-		data: {
-			name: name,
-			username: username,
-		},
+		data: { firstName, lastName },
 	})
 
 	return {
@@ -234,8 +217,8 @@ function UpdateProfile({
 			return parseWithZod(formData, { schema: ProfileFormSchema })
 		},
 		defaultValue: {
-			username: loaderData.user.username,
-			name: loaderData.user.name,
+			firstName: loaderData.user.firstName,
+			lastName: loaderData.user.lastName,
 		},
 	})
 
@@ -244,18 +227,21 @@ function UpdateProfile({
 			<div className="grid grid-cols-6 gap-x-10">
 				<Field
 					className="col-span-3"
-					labelProps={{
-						htmlFor: fields.username.id,
-						children: 'Username',
+					labelProps={{ htmlFor: fields.firstName.id, children: 'First name' }}
+					inputProps={{
+						...getInputProps(fields.firstName, { type: 'text' }),
+						autoComplete: 'given-name',
 					}}
-					inputProps={getInputProps(fields.username, { type: 'text' })}
-					errors={fields.username.errors}
+					errors={fields.firstName.errors}
 				/>
 				<Field
 					className="col-span-3"
-					labelProps={{ htmlFor: fields.name.id, children: 'Name' }}
-					inputProps={getInputProps(fields.name, { type: 'text' })}
-					errors={fields.name.errors}
+					labelProps={{ htmlFor: fields.lastName.id, children: 'Last name' }}
+					inputProps={{
+						...getInputProps(fields.lastName, { type: 'text' }),
+						autoComplete: 'family-name',
+					}}
+					errors={fields.lastName.errors}
 				/>
 			</div>
 

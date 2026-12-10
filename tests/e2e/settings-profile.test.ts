@@ -8,17 +8,30 @@ import { expect, test, createUser, waitFor } from '#tests/playwright-utils.ts'
 const CODE_REGEX = /Here's your verification code: (?<code>[\d\w]+)/
 
 test('Users can update their basic info', async ({ page, navigate, login }) => {
-	await login()
+	const user = await login()
 	await navigate('/settings/profile')
 
 	const newUserData = createUser()
 
-	await page.getByRole('textbox', { name: /^name/i }).fill(newUserData.name)
 	await page
-		.getByRole('textbox', { name: /^username/i })
-		.fill(newUserData.username)
+		.getByRole('textbox', { name: /^first name/i })
+		.fill(newUserData.firstName)
+	await page
+		.getByRole('textbox', { name: /^last name/i })
+		.fill(newUserData.lastName)
 
 	await page.getByRole('button', { name: /^save/i }).click()
+
+	await expect(async () => {
+		const updated = await prisma.user.findUniqueOrThrow({
+			where: { id: user.id },
+			select: { firstName: true, lastName: true },
+		})
+		expect(updated).toEqual({
+			firstName: newUserData.firstName,
+			lastName: newUserData.lastName,
+		})
+	}).toPass()
 })
 
 test('Users can update their password', async ({ page, navigate, login }) => {
@@ -41,13 +54,13 @@ test('Users can update their password', async ({ page, navigate, login }) => {
 
 	await expect(page).toHaveURL(`/settings/profile`)
 
-	const { username } = user
+	const { email } = user
 	expect(
-		await verifyUserPassword({ username }, oldPassword),
+		await verifyUserPassword({ email }, oldPassword),
 		'Old password still works',
 	).toBeNull()
 	expect(
-		await verifyUserPassword({ username }, newPassword),
+		await verifyUserPassword({ email }, newPassword),
 		'New password does not work',
 	).toEqual({ id: user.id })
 })
@@ -62,15 +75,18 @@ test('Users can update their profile photo', async ({
 
 	const beforeSrc = await page
 		.getByRole('main')
-		.getByRole('img', { name: user.name ?? user.username })
+		.getByRole('img', { name: `${user.firstName} ${user.lastName}` })
 		.getAttribute('src')
 
 	await page.getByRole('link', { name: /change profile photo/i }).click()
 
 	await expect(page).toHaveURL(`/settings/profile/photo`)
 
+	// Target the photo page's file input directly: a role-based /change/i
+	// lookup could match the previous page's "Save changes" button before the
+	// photo page has rendered. setInputFiles waits for the input to appear.
 	await page
-		.getByRole('button', { name: /change/i })
+		.locator('input[type="file"][name="photoFile"]')
 		.setInputFiles('./tests/fixtures/images/user/kody.png')
 
 	await page.getByRole('button', { name: /save/i }).click()
@@ -82,7 +98,7 @@ test('Users can update their profile photo', async ({
 
 	const afterSrc = await page
 		.getByRole('main')
-		.getByRole('img', { name: user.name ?? user.username })
+		.getByRole('img', { name: `${user.firstName} ${user.lastName}` })
 		.getAttribute('src')
 
 	// not sure how to get the before/after src with getAttribute inline

@@ -100,7 +100,7 @@ export async function action({ request }: Route.ActionArgs) {
 	const { newPassword } = submission.value
 
 	await prisma.user.update({
-		select: { username: true },
+		select: { id: true },
 		where: { id: userId },
 		data: {
 			password: {
