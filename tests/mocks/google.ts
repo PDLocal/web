@@ -18,8 +18,11 @@ const googleUserFixturePath = path.join(
 	),
 )
 
-export const MOCK_GOOGLE_PICTURE_URL =
-	'https://lh3.googleusercontent.com/a/mock-picture'
+// The mock profile photo is the app's own default avatar, so the browser can
+// load it on the onboarding page (MSW only intercepts server-side requests).
+// The server-side download is served by the handler below, so it works even if
+// the dev server ended up on a different port.
+export const MOCK_GOOGLE_PICTURE_URL = `http://localhost:${process.env.PORT || 3000}/img/user.png`
 
 await fsExtra.ensureDir(path.dirname(googleUserFixturePath))
 
@@ -136,7 +139,7 @@ export const handlers: Array<HttpHandler> = [
 	http.get(MOCK_GOOGLE_PICTURE_URL, async () => {
 		if (passthroughGoogle) return passthrough()
 
-		const buffer = await fsExtra.readFile('./tests/fixtures/google/avatar.jpg')
-		return new Response(buffer, { headers: { 'content-type': 'image/jpeg' } })
+		const buffer = await fsExtra.readFile('./public/img/user.png')
+		return new Response(buffer, { headers: { 'content-type': 'image/png' } })
 	}),
 ]
