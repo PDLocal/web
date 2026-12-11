@@ -213,9 +213,12 @@ test('completes onboarding after GitHub OAuth given valid user details', async (
 	await page.getByRole('button', { name: /signup with github/i }).click()
 
 	await expect(page).toHaveURL(/\/onboarding\/github/)
-	const welcomeHeading = page.getByRole('heading', { level: 1 })
-	await expect(welcomeHeading).toContainText(/welcome aboard/i)
-	await expect(welcomeHeading).toContainText(ghUser.primaryEmail)
+	await expect(
+		page.getByRole('heading', { name: /welcome aboard/i }),
+	).toBeVisible()
+	await expect(
+		page.getByText(`Your email: ${ghUser.primaryEmail}`),
+	).toBeVisible()
 
 	// fields are pre-populated for the user, so we only need to accept
 	// terms of service and hit the 'crete an account' button
@@ -306,9 +309,12 @@ test('shows help texts on entering invalid details on onboarding page after GitH
 	await page.getByRole('button', { name: /signup with github/i }).click()
 
 	await expect(page).toHaveURL(/\/onboarding\/github/)
-	const welcomeHeading = page.getByRole('heading', { level: 1 })
-	await expect(welcomeHeading).toContainText(/welcome aboard/i)
-	await expect(welcomeHeading).toContainText(ghUser.primaryEmail)
+	await expect(
+		page.getByRole('heading', { name: /welcome aboard/i }),
+	).toBeVisible()
+	await expect(
+		page.getByText(`Your email: ${ghUser.primaryEmail}`),
+	).toBeVisible()
 
 	const lastNameInput = page.getByRole('textbox', { name: /^last name/i })
 

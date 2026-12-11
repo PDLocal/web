@@ -141,16 +141,13 @@ export default function OnboardingRoute({
 		<div className="container flex min-h-full flex-col justify-center pt-20 pb-32">
 			<div className="mx-auto w-full max-w-lg">
 				<div className="flex flex-col gap-3 text-center">
-					{/* Two centered rows. The email is one long "word": at headline size it
-					    overflowed the column and pushed the heading off-center, so it gets a
-					    smaller size, and [overflow-wrap:anywhere] wraps a very long one
-					    instead of overflowing. */}
-					<h1 className="text-h1">
-						<span className="block">Welcome aboard!</span>
-						<span className="text-h4 mt-2 block [overflow-wrap:anywhere]">
-							{loaderData.email}
-						</span>
-					</h1>
+					<h1 className="text-h1">Welcome aboard!</h1>
+					{/* The email is one long "word", so it can't share the headline's
+					    line or size without overflowing the column; [overflow-wrap:anywhere]
+					    wraps a very long address instead of overflowing. */}
+					<p className="text-body-lg [overflow-wrap:anywhere]">
+						Your email: <strong>{loaderData.email}</strong>
+					</p>
 					<p className="text-body-md text-muted-foreground">
 						Please enter your details.
 					</p>
