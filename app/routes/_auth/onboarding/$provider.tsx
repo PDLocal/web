@@ -171,7 +171,16 @@ export default function OnboardingProviderRoute({
 		<div className="container flex min-h-full flex-col justify-center pt-20 pb-32">
 			<div className="mx-auto w-full max-w-lg">
 				<div className="flex flex-col gap-3 text-center">
-					<h1 className="text-h1">Welcome aboard {loaderData.email}!</h1>
+					{/* Two centered rows. The email is one long "word": at headline size it
+					    overflowed the column and pushed the heading off-center, so it gets a
+					    smaller size, and [overflow-wrap:anywhere] wraps a very long one
+					    instead of overflowing. */}
+					<h1 className="text-h1">
+						<span className="block">Welcome aboard!</span>
+						<span className="text-h4 mt-2 block [overflow-wrap:anywhere]">
+							{loaderData.email}
+						</span>
+					</h1>
 					<p className="text-body-md text-muted-foreground">
 						Please enter your details.
 					</p>
