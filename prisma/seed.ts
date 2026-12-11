@@ -17,7 +17,7 @@ async function seed() {
 			select: { id: true },
 			data: {
 				...userData,
-				password: { create: createPassword(userData.username) },
+				password: { create: createPassword(userData.email) },
 				roles: { connect: { name: 'user' } },
 			},
 		})
@@ -43,8 +43,8 @@ async function seed() {
 		select: { id: true },
 		data: {
 			email: 'kody@kcd.dev',
-			username: 'kody',
-			name: 'Kody',
+			firstName: 'Kody',
+			lastName: 'Dodds',
 			password: { create: createPassword('kodylovesyou') },
 			connections: {
 				create: {

@@ -8,6 +8,7 @@ import { ErrorList, Field } from '#app/components/forms.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
 import {
+	EMAIL_CODE_PERIOD,
 	prepareVerification,
 	requireRecentVerification,
 } from '#app/routes/_auth/verify.server.ts'
@@ -71,7 +72,7 @@ export async function action({ request }: Route.ActionArgs) {
 		)
 	}
 	const { otp, redirectTo, verifyUrl } = await prepareVerification({
-		period: 10 * 60,
+		period: EMAIL_CODE_PERIOD,
 		request,
 		target: userId,
 		type: 'change-email',

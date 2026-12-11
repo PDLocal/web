@@ -22,7 +22,6 @@ export * from './db-utils.ts'
 
 type GetOrInsertUserOptions = {
 	id?: string
-	username?: UserModel['username']
 	password?: string
 	email?: UserModel['email']
 }
@@ -30,17 +29,16 @@ type GetOrInsertUserOptions = {
 type User = {
 	id: string
 	email: string
-	username: string
-	name: string | null
+	firstName: string
+	lastName: string
 }
 
 async function getOrInsertUser({
 	id,
-	username,
 	password,
 	email,
 }: GetOrInsertUserOptions = {}): Promise<User> {
-	const select = { id: true, email: true, username: true, name: true }
+	const select = { id: true, email: true, firstName: true, lastName: true }
 	if (id) {
 		return await prisma.user.findUniqueOrThrow({
 			select,
@@ -48,15 +46,13 @@ async function getOrInsertUser({
 		})
 	} else {
 		const userData = createUser()
-		username ??= userData.username
-		password ??= userData.username
+		password ??= userData.email
 		email ??= userData.email
 		return await prisma.user.create({
 			select,
 			data: {
 				...userData,
 				email,
-				username,
 				roles: { connect: { name: 'user' } },
 				password: { create: { hash: await getPasswordHash(password) } },
 			},
@@ -134,7 +130,7 @@ export const test = base.extend<{
 		})
 
 		const user = await prisma.user.findUnique({
-			select: { id: true, name: true },
+			select: { id: true },
 			where: { email: normalizeEmail(ghUser!.primaryEmail) },
 		})
 		if (user) {

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import {
+	getUserFullName,
 	getUserTier,
 	isGroupMember,
 	isGroupOrganizer,
@@ -119,4 +120,11 @@ test('getUserTier returns the highest tier from issue #9', () => {
 			memberships: [],
 		}),
 	).toBe('admin')
+})
+
+test('getUserFullName joins first and last name', () => {
+	expect(getUserFullName({ firstName: 'Kody', lastName: 'Dodds' })).toBe(
+		'Kody Dodds',
+	)
+	expect(getUserFullName({ firstName: 'Cher', lastName: '' })).toBe('Cher')
 })

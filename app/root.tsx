@@ -89,8 +89,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 					prisma.user.findUnique({
 						select: {
 							id: true,
-							name: true,
-							username: true,
+							firstName: true,
+							lastName: true,
 							image: { select: { objectKey: true } },
 							roles: {
 								select: {
@@ -240,10 +240,21 @@ function App() {
 					<Outlet />
 				</div>
 
-				<div className="container flex justify-between pb-5">
+				<footer className="container flex items-center justify-between gap-4 pb-5">
 					<Logo />
+					<nav
+						aria-label="Legal"
+						className="text-body-xs text-muted-foreground flex gap-4"
+					>
+						<Link to="/privacy" className="underline-offset-4 hover:underline">
+							Privacy
+						</Link>
+						<Link to="/tos" className="underline-offset-4 hover:underline">
+							Terms
+						</Link>
+					</nav>
 					<ThemeSwitch userPreference={data.requestInfo.userPrefs.theme} />
-				</div>
+				</footer>
 			</div>
 			<EpicToaster closeButton position="top-center" theme={theme} />
 			<EpicProgress />

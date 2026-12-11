@@ -8,10 +8,7 @@ import { ProviderNameSchema, providerLabels } from '#app/utils/connections.tsx'
 import { prisma } from '#app/utils/db.server.ts'
 import { ensurePrimary } from '#app/utils/litefs.server.ts'
 import { combineHeaders } from '#app/utils/misc.tsx'
-import {
-	normalizeEmail,
-	normalizeUsername,
-} from '#app/utils/providers/provider.ts'
+import { normalizeEmail, splitFullName } from '#app/utils/providers/provider.ts'
 import {
 	destroyRedirectToHeader,
 	getRedirectCookieValue,
@@ -157,10 +154,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 	verifySession.set(prefilledProfileKey, {
 		...profile,
 		email: normalizeEmail(profile.email),
-		username:
-			typeof profile.username === 'string'
-				? normalizeUsername(profile.username)
-				: undefined,
+		...splitFullName(profile.name),
 	})
 	verifySession.set(providerIdKey, profile.id)
 	const onboardingRedirect = [

@@ -93,15 +93,15 @@ export async function login({
 }
 
 export async function resetUserPassword({
-	username,
+	email,
 	password,
 }: {
-	username: User['username']
+	email: User['email']
 	password: string
 }) {
 	const hashedPassword = await getPasswordHash(password)
 	return prisma.user.update({
-		where: { username },
+		where: { email },
 		data: {
 			password: {
 				update: {
@@ -114,13 +114,13 @@ export async function resetUserPassword({
 
 export async function signup({
 	email,
-	username,
 	password,
-	name,
+	firstName,
+	lastName,
 }: {
 	email: User['email']
-	username: User['username']
-	name: User['name']
+	firstName: User['firstName']
+	lastName: User['lastName']
 	password: string
 }) {
 	const hashedPassword = await getPasswordHash(password)
@@ -131,8 +131,8 @@ export async function signup({
 			user: {
 				create: {
 					email: email.toLowerCase(),
-					username: username.toLowerCase(),
-					name,
+					firstName,
+					lastName,
 					roles: { connect: { name: 'user' } },
 					password: {
 						create: {
@@ -150,15 +150,15 @@ export async function signup({
 
 export async function signupWithConnection({
 	email,
-	username,
-	name,
+	firstName,
+	lastName,
 	providerId,
 	providerName,
 	imageUrl,
 }: {
 	email: User['email']
-	username: User['username']
-	name: User['name']
+	firstName: User['firstName']
+	lastName: User['lastName']
 	providerId: Connection['providerId']
 	providerName: Connection['providerName']
 	imageUrl?: string
@@ -166,8 +166,8 @@ export async function signupWithConnection({
 	const user = await prisma.user.create({
 		data: {
 			email: email.toLowerCase(),
-			username: username.toLowerCase(),
-			name,
+			firstName,
+			lastName,
 			roles: { connect: { name: 'user' } },
 			connections: { create: { providerId, providerName } },
 		},
@@ -236,7 +236,7 @@ export async function getPasswordHash(password: string) {
 }
 
 export async function verifyUserPassword(
-	where: Pick<User, 'username'> | Pick<User, 'email'> | Pick<User, 'id'>,
+	where: Pick<User, 'email'> | Pick<User, 'id'>,
 	password: Password['hash'],
 ) {
 	const userWithPassword = await prisma.user.findUnique({

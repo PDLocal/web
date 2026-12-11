@@ -21,7 +21,7 @@ import { useIsPending } from '#app/utils/misc.tsx'
 import { verifyTurnstile } from '#app/utils/turnstile.server.ts'
 import { EmailSchema } from '#app/utils/user-validation.ts'
 import { type Route } from './+types/signup.ts'
-import { prepareVerification } from './verify.server.ts'
+import { EMAIL_CODE_PERIOD, prepareVerification } from './verify.server.ts'
 
 export const handle: SEOHandle = {
 	getSitemapEntries: () => null,
@@ -70,7 +70,7 @@ export async function action({ request }: Route.ActionArgs) {
 	}
 	const { email } = submission.value
 	const { verifyUrl, redirectTo, otp } = await prepareVerification({
-		period: 10 * 60,
+		period: EMAIL_CODE_PERIOD,
 		request,
 		type: 'onboarding',
 		target: email,

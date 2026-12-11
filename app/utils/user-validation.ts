@@ -1,18 +1,5 @@
 import { z } from 'zod'
 
-export const USERNAME_MIN_LENGTH = 3
-export const USERNAME_MAX_LENGTH = 20
-
-export const UsernameSchema = z
-	.string({ required_error: 'Username is required' })
-	.min(USERNAME_MIN_LENGTH, { message: 'Username is too short' })
-	.max(USERNAME_MAX_LENGTH, { message: 'Username is too long' })
-	.regex(/^[a-zA-Z0-9_]+$/, {
-		message: 'Username can only include letters, numbers, and underscores',
-	})
-	// users can type the username in any case, but we store it in lowercase
-	.transform((value) => value.toLowerCase())
-
 export const PasswordSchema = z
 	.string({ required_error: 'Password is required' })
 	.min(6, { message: 'Password is too short' })
@@ -22,10 +9,19 @@ export const PasswordSchema = z
 		message: 'Password is too long',
 	})
 
-export const NameSchema = z
-	.string({ required_error: 'Name is required' })
-	.min(3, { message: 'Name is too short' })
-	.max(40, { message: 'Name is too long' })
+export const NAME_MAX_LENGTH = 50
+
+export const FirstNameSchema = z
+	.string({ required_error: 'First name is required' })
+	.trim()
+	.min(1, { message: 'First name is required' })
+	.max(NAME_MAX_LENGTH, { message: 'First name is too long' })
+
+export const LastNameSchema = z
+	.string({ required_error: 'Last name is required' })
+	.trim()
+	.min(1, { message: 'Last name is required' })
+	.max(NAME_MAX_LENGTH, { message: 'Last name is too long' })
 
 export const EmailSchema = z
 	.string({ required_error: 'Email is required' })

@@ -41,9 +41,9 @@ fly ssh console --app pdlocal -C "sh -c 'kill <pid1> <pid2> <pid3>'"
 
 ## Backing up the production database
 
-Take one before merging anything with a destructive migration. Run both from the
-project folder, on the same day (`$(date +%F)` fills in today's date locally,
-e.g. `backup-2026-12-10.db`).
+Take one before merging anything with a destructive migration. Run both on the
+same day (`$(date +%F)` fills in today's date locally, e.g.
+`backup-2026-12-10.db`).
 
 Create the backup on the machine. `litefs export` takes a consistent snapshot;
 don't just copy `/litefs/data/sqlite.db`, which could catch it mid-write:
@@ -52,17 +52,20 @@ don't just copy `/litefs/data/sqlite.db`, which could catch it mid-write:
 fly ssh console --app pdlocal -C "sh -c 'mkdir -p /backups && litefs export -name sqlite.db /backups/backup-$(date +%F).db'"
 ```
 
-Download it to the current folder:
+Download it to a private folder in your home directory, **never into the repo**:
+a backup in the project folder was once committed and pushed to the public repo
+by accident.
 
 ```sh
-fly ssh sftp get /backups/backup-$(date +%F).db --app pdlocal
+mkdir -p ~/pdlocal-backups && chmod 700 ~/pdlocal-backups
+fly ssh sftp get /backups/backup-$(date +%F).db ~/pdlocal-backups/backup-$(date +%F).db --app pdlocal
 ```
 
 `/backups` isn't on the persistent volume, so the server's copy is gone after
 the next deploy or restart. The downloaded file is the real backup. It contains
-every user's email, password hash and sessions: keep it somewhere private and
-out of the repo. To restore, see "Manual DB restoration" in `docs/database.md`
-(it overwrites the live database).
+every user's email, password hash and sessions: keep it somewhere private.
+`.gitignore` also ignores `*.db` files as a backstop. To restore, see "Manual DB
+restoration" in `docs/database.md` (it overwrites the live database).
 
 ## Fly logs
 

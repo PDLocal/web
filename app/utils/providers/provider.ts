@@ -24,5 +24,17 @@ export interface AuthProvider {
 
 export const normalizeEmail = (s: string) => s.toLowerCase()
 
-export const normalizeUsername = (s: string) =>
-	s.replace(/[^a-zA-Z0-9_]/g, '_').toLowerCase()
+/**
+ * Split a provider's single "full name" into first and last name, for
+ * prefilling onboarding. "Kody Dodds" -> { firstName: 'Kody', lastName: 'Dodds' }.
+ * Everything after the first space is the last name; the user can fix it.
+ */
+export function splitFullName(name: string | undefined) {
+	const trimmed = name?.trim() ?? ''
+	const space = trimmed.indexOf(' ')
+	if (space === -1) return { firstName: trimmed, lastName: '' }
+	return {
+		firstName: trimmed.slice(0, space),
+		lastName: trimmed.slice(space + 1).trim(),
+	}
+}

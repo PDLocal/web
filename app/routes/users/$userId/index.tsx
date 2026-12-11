@@ -12,20 +12,20 @@ import { Button } from '#app/components/ui/button.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { prisma } from '#app/utils/db.server.ts'
 import { getUserImgSrc } from '#app/utils/misc.tsx'
-import { useOptionalUser } from '#app/utils/user.ts'
+import { getUserFullName, useOptionalUser } from '#app/utils/user.ts'
 import { type Route } from './+types/index.ts'
 
 export async function loader({ params }: LoaderFunctionArgs) {
 	const user = await prisma.user.findFirst({
 		select: {
 			id: true,
-			name: true,
-			username: true,
+			firstName: true,
+			lastName: true,
 			createdAt: true,
 			image: { select: { id: true, objectKey: true } },
 		},
 		where: {
-			username: params.username,
+			id: params.userId,
 		},
 	})
 
@@ -37,7 +37,7 @@ export async function loader({ params }: LoaderFunctionArgs) {
 export default function ProfileRoute() {
 	const data = useLoaderData<typeof loader>()
 	const user = data.user
-	const userDisplayName = user.name ?? user.username
+	const userDisplayName = getUserFullName(user)
 	const loggedInUser = useOptionalUser()
 	const isLoggedInUser = user.id === loggedInUser?.id
 
@@ -93,8 +93,8 @@ export default function ProfileRoute() {
 	)
 }
 
-export const meta: Route.MetaFunction = ({ data, params }) => {
-	const displayName = data?.user.name ?? params.username
+export const meta: Route.MetaFunction = ({ data }) => {
+	const displayName = data ? getUserFullName(data.user) : 'Profile'
 	return [
 		{ title: `${displayName} | PD Local` },
 		{
@@ -108,9 +108,7 @@ export function ErrorBoundary() {
 	return (
 		<GeneralErrorBoundary
 			statusHandlers={{
-				404: ({ params }) => (
-					<p>No user with the username "{params.username}" exists</p>
-				),
+				404: () => <p>We couldn't find that member.</p>,
 			}}
 		/>
 	)

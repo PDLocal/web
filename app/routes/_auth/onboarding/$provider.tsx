@@ -11,6 +11,7 @@ import {
 	type Params,
 	Form,
 	useSearchParams,
+	Link,
 } from 'react-router'
 import { safeRedirect } from 'remix-utils/safe-redirect'
 import { z } from 'zod'
@@ -23,11 +24,10 @@ import {
 	requireAnonymous,
 } from '#app/utils/auth.server.ts'
 import { ProviderNameSchema } from '#app/utils/connections.tsx'
-import { prisma } from '#app/utils/db.server.ts'
 import { useIsPending } from '#app/utils/misc.tsx'
 import { authSessionStorage } from '#app/utils/session.server.ts'
 import { redirectWithToast } from '#app/utils/toast.server.ts'
-import { NameSchema, UsernameSchema } from '#app/utils/user-validation.ts'
+import { FirstNameSchema, LastNameSchema } from '#app/utils/user-validation.ts'
 import { verifySessionStorage } from '#app/utils/verification.server.ts'
 import { type Route } from './+types/$provider.ts'
 import { onboardingEmailSessionKey } from './index.tsx'
@@ -37,8 +37,8 @@ export const prefilledProfileKey = 'prefilledProfile'
 
 const SignupFormSchema = z.object({
 	imageUrl: z.string().optional(),
-	username: UsernameSchema,
-	name: NameSchema,
+	firstName: FirstNameSchema,
+	lastName: LastNameSchema,
 	agreeToTermsOfServiceAndPrivacyPolicy: z.boolean({
 		required_error: 'You must agree to the terms of service and privacy policy',
 	}),
@@ -102,20 +102,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 	)
 
 	const submission = await parseWithZod(formData, {
-		schema: SignupFormSchema.superRefine(async (data, ctx) => {
-			const existingUser = await prisma.user.findUnique({
-				where: { username: data.username },
-				select: { id: true },
-			})
-			if (existingUser) {
-				ctx.addIssue({
-					path: ['username'],
-					code: z.ZodIssueCode.custom,
-					message: 'A user already exists with this username',
-				})
-				return
-			}
-		}).transform(async (data) => {
+		schema: SignupFormSchema.transform(async (data) => {
 			const session = await signupWithConnection({
 				...data,
 				email,
@@ -134,7 +121,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 		)
 	}
 
-	const { session, remember, redirectTo } = submission.value
+	const { session, remember, redirectTo, firstName } = submission.value
 
 	const authSession = await authSessionStorage.getSession(
 		request.headers.get('cookie'),
@@ -154,7 +141,7 @@ export async function action({ request, params }: Route.ActionArgs) {
 
 	return redirectWithToast(
 		safeRedirect(redirectTo),
-		{ title: 'Welcome', description: 'Thanks for signing up!' },
+		{ title: `Welcome, ${firstName}!`, description: 'Thanks for signing up!' },
 		{ headers },
 	)
 }
@@ -185,7 +172,13 @@ export default function OnboardingProviderRoute({
 		<div className="container flex min-h-full flex-col justify-center pt-20 pb-32">
 			<div className="mx-auto w-full max-w-lg">
 				<div className="flex flex-col gap-3 text-center">
-					<h1 className="text-h1">Welcome aboard {loaderData.email}!</h1>
+					<h1 className="text-h1">Welcome aboard!</h1>
+					{/* The email is one long "word", so it can't share the headline's
+					    line or size without overflowing the column; [overflow-wrap:anywhere]
+					    wraps a very long address instead of overflowing. */}
+					<p className="text-body-lg [overflow-wrap:anywhere]">
+						Your email: <strong>{loaderData.email}</strong>
+					</p>
 					<p className="text-body-md text-muted-foreground">
 						Please enter your details.
 					</p>
@@ -210,28 +203,52 @@ export default function OnboardingProviderRoute({
 						</div>
 					) : null}
 					<Field
-						labelProps={{ htmlFor: fields.username.id, children: 'Username' }}
-						inputProps={{
-							...getInputProps(fields.username, { type: 'text' }),
-							autoComplete: 'username',
-							className: 'lowercase',
+						labelProps={{
+							htmlFor: fields.firstName.id,
+							children: 'First name',
 						}}
-						errors={fields.username.errors}
+						inputProps={{
+							...getInputProps(fields.firstName, { type: 'text' }),
+							autoComplete: 'given-name',
+						}}
+						errors={fields.firstName.errors}
 					/>
 					<Field
-						labelProps={{ htmlFor: fields.name.id, children: 'Name' }}
+						labelProps={{ htmlFor: fields.lastName.id, children: 'Last name' }}
 						inputProps={{
-							...getInputProps(fields.name, { type: 'text' }),
-							autoComplete: 'name',
+							...getInputProps(fields.lastName, { type: 'text' }),
+							autoComplete: 'family-name',
 						}}
-						errors={fields.name.errors}
+						errors={fields.lastName.errors}
 					/>
 
 					<CheckboxField
 						labelProps={{
 							htmlFor: fields.agreeToTermsOfServiceAndPrivacyPolicy.id,
-							children:
-								'Do you agree to our Terms of Service and Privacy Policy?',
+							// New tab, so following a link doesn't lose what's typed here.
+							children: (
+								<>
+									Do you agree to our{' '}
+									<Link
+										to="/tos"
+										target="_blank"
+										rel="noopener"
+										className="underline"
+									>
+										Terms of Service
+									</Link>{' '}
+									and{' '}
+									<Link
+										to="/privacy"
+										target="_blank"
+										rel="noopener"
+										className="underline"
+									>
+										Privacy Policy
+									</Link>
+									?
+								</>
+							),
 						}}
 						buttonProps={getInputProps(
 							fields.agreeToTermsOfServiceAndPrivacyPolicy,
