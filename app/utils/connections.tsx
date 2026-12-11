@@ -4,19 +4,27 @@ import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
 import { useIsPending } from './misc.tsx'
 
-export const GITHUB_PROVIDER_NAME = 'github'
+export const GOOGLE_PROVIDER_NAME = 'google'
 // to add another provider, set their name here and add it to the providerNames below
 
-export const providerNames = [GITHUB_PROVIDER_NAME] as const
+export const providerNames = [GOOGLE_PROVIDER_NAME] as const
 export const ProviderNameSchema = z.enum(providerNames)
 export type ProviderName = z.infer<typeof ProviderNameSchema>
 
 export const providerLabels: Record<ProviderName, string> = {
-	[GITHUB_PROVIDER_NAME]: 'GitHub',
+	[GOOGLE_PROVIDER_NAME]: 'Google',
 } as const
 
 export const providerIcons: Record<ProviderName, React.ReactNode> = {
-	[GITHUB_PROVIDER_NAME]: <Icon name="github-logo" />,
+	[GOOGLE_PROVIDER_NAME]: <Icon name="google-logo" />,
+} as const
+
+// Button wording for each place a provider button appears. "Sign in" and
+// "Sign up" follow Google's branding guidelines for its sign-in button.
+const providerActionLabels = {
+	Connect: 'Connect',
+	Login: 'Sign in',
+	Signup: 'Sign up',
 } as const
 
 export function ProviderConnectionForm({
@@ -48,7 +56,7 @@ export function ProviderConnectionForm({
 				<span className="inline-flex items-center gap-1.5">
 					{providerIcons[providerName]}
 					<span>
-						{type} with {label}
+						{providerActionLabels[type]} with {label}
 					</span>
 				</span>
 			</StatusButton>

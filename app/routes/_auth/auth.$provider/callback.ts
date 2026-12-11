@@ -63,6 +63,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 	}
 
 	const { data: profile } = authResult
+	// what we call the provider account in messages to the user
+	const accountName = profile.username ?? profile.email
 
 	const existingConnection = await prisma.connection.findUnique({
 		select: { userId: true },
@@ -82,7 +84,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 				'/settings/profile/connections',
 				{
 					title: 'Already Connected',
-					description: `Your "${profile.username}" ${label} account is already connected.`,
+					description: `Your "${accountName}" ${label} account is already connected.`,
 				},
 				{ headers: destroyRedirectTo },
 			)
@@ -91,7 +93,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 				'/settings/profile/connections',
 				{
 					title: 'Already Connected',
-					description: `The "${profile.username}" ${label} account is already connected to another account.`,
+					description: `The "${accountName}" ${label} account is already connected to another account.`,
 				},
 				{ headers: destroyRedirectTo },
 			)
@@ -112,7 +114,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 			{
 				title: 'Connected',
 				type: 'success',
-				description: `Your "${profile.username}" ${label} account has been connected.`,
+				description: `Your "${accountName}" ${label} account has been connected.`,
 			},
 			{ headers: destroyRedirectTo },
 		)
@@ -142,7 +144,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 			{
 				headers: await createToastHeaders({
 					title: 'Connected',
-					description: `Your "${profile.username}" ${label} account has been connected.`,
+					description: `Your "${accountName}" ${label} account has been connected.`,
 				}),
 			},
 		)
@@ -154,7 +156,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 	verifySession.set(prefilledProfileKey, {
 		...profile,
 		email: normalizeEmail(profile.email),
-		...splitFullName(profile.name),
+		...(profile.firstName || profile.lastName
+			? { firstName: profile.firstName ?? '', lastName: profile.lastName ?? '' }
+			: splitFullName(profile.name)),
 	})
 	verifySession.set(providerIdKey, profile.id)
 	const onboardingRedirect = [

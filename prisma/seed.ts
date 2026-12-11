@@ -1,7 +1,7 @@
 import { prisma } from '#app/utils/db.server.ts'
-import { MOCK_CODE_GITHUB } from '#app/utils/providers/constants.ts'
+import { MOCK_CODE_GOOGLE } from '#app/utils/providers/constants.ts'
 import { createPassword, createUser, getUserImages } from '#tests/db-utils.ts'
-import { insertGitHubUser } from '#tests/mocks/github.ts'
+import { insertGoogleUser } from '#tests/mocks/google.ts'
 
 async function seed() {
 	console.log('🌱 Seeding...')
@@ -37,7 +37,12 @@ async function seed() {
 
 	console.time(`🐨 Created admin user "kody"`)
 
-	const githubUser = await insertGitHubUser(MOCK_CODE_GITHUB)
+	const googleUser = await insertGoogleUser(MOCK_CODE_GOOGLE, {
+		email: 'kody@kcd.dev',
+		name: 'Kody Dodds',
+		given_name: 'Kody',
+		family_name: 'Dodds',
+	})
 
 	const kody = await prisma.user.create({
 		select: { id: true },
@@ -48,8 +53,8 @@ async function seed() {
 			password: { create: createPassword('kodylovesyou') },
 			connections: {
 				create: {
-					providerName: 'github',
-					providerId: String(githubUser.profile.id),
+					providerName: 'google',
+					providerId: googleUser.profile.sub,
 				},
 			},
 			roles: {

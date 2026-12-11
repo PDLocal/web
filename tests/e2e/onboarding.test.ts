@@ -1,7 +1,7 @@
 import { invariant } from '@epic-web/invariant'
 import { faker } from '@faker-js/faker'
 import { prisma } from '#app/utils/db.server.ts'
-import { normalizeEmail, splitFullName } from '#app/utils/providers/provider.ts'
+import { normalizeEmail } from '#app/utils/providers/provider.ts'
 import { NAME_MAX_LENGTH } from '#app/utils/user-validation.ts'
 import { readEmail } from '#tests/mocks/utils.ts'
 import {
@@ -195,34 +195,37 @@ test('an expired signup code says so and offers a new one', async ({
 	await expect(page).toHaveURL('/signup')
 })
 
-test('completes onboarding after GitHub OAuth given valid user details', async ({
+test('completes onboarding after Google OAuth given valid user details', async ({
 	page,
 	navigate,
-	prepareGitHubUser,
+	prepareGoogleUser,
 }) => {
-	const ghUser = await prepareGitHubUser()
+	const googleUser = await prepareGoogleUser()
 
 	// let's verify we do not have user with that email in our system:
 	expect(
 		await prisma.user.findUnique({
-			where: { email: normalizeEmail(ghUser.primaryEmail) },
+			where: { email: normalizeEmail(googleUser.profile.email) },
 		}),
 	).toBeNull()
 
 	await navigate('/signup')
-	await page.getByRole('button', { name: /signup with github/i }).click()
+	await page.getByRole('button', { name: /sign up with google/i }).click()
 
-	await expect(page).toHaveURL(/\/onboarding\/github/)
+	await expect(page).toHaveURL(/\/onboarding\/google/)
 	await expect(
 		page.getByRole('heading', { name: /welcome aboard/i }),
 	).toBeVisible()
 	await expect(
-		page.getByText(`Your email: ${ghUser.primaryEmail}`),
+		page.getByText(`Your email: ${googleUser.profile.email}`),
 	).toBeVisible()
 
 	// fields are pre-populated for the user, so we only need to accept
 	// terms of service and hit the 'crete an account' button
-	const { firstName, lastName } = splitFullName(ghUser.profile.name)
+	const { firstName, lastName } = {
+		firstName: googleUser.profile.given_name,
+		lastName: googleUser.profile.family_name,
+	}
 	await expect(page.getByRole('textbox', { name: /^first name/i })).toHaveValue(
 		firstName,
 	)
@@ -245,48 +248,48 @@ test('completes onboarding after GitHub OAuth given valid user details', async (
 
 	// internally, a user has been created:
 	await prisma.user.findUniqueOrThrow({
-		where: { email: normalizeEmail(ghUser.primaryEmail) },
+		where: { email: normalizeEmail(googleUser.profile.email) },
 	})
 })
 
-test('logs user in after GitHub OAuth if they are already registered', async ({
+test('logs user in after Google OAuth if they are already registered', async ({
 	page,
 	navigate,
-	prepareGitHubUser,
+	prepareGoogleUser,
 }) => {
-	const ghUser = await prepareGitHubUser()
+	const googleUser = await prepareGoogleUser()
 
 	// let's verify we do not have user with that email in our system ...
 	expect(
 		await prisma.user.findUnique({
-			where: { email: normalizeEmail(ghUser.primaryEmail) },
+			where: { email: normalizeEmail(googleUser.profile.email) },
 		}),
 	).toBeNull()
 	// ... and create one:
 	const user = await prisma.user.create({
 		select: { id: true },
 		data: {
-			email: normalizeEmail(ghUser.primaryEmail),
+			email: normalizeEmail(googleUser.profile.email),
 			firstName: faker.person.firstName(),
 			lastName: faker.person.lastName(),
 		},
 	})
 
-	// let's verify there is no connection between the GitHub user
+	// let's verify there is no connection between the Google user
 	// and out app's user:
 	const connection = await prisma.connection.findFirst({
-		where: { providerName: 'github', userId: user.id },
+		where: { providerName: 'google', userId: user.id },
 	})
 	expect(connection).toBeNull()
 
 	await navigate('/signup')
-	await page.getByRole('button', { name: /signup with github/i }).click()
+	await page.getByRole('button', { name: /sign up with google/i }).click()
 
 	await expect(page).toHaveURL(`/`)
 	await expect(
 		page.getByText(
 			new RegExp(
-				`your "${ghUser!.profile.login}" github account has been connected`,
+				`your "${googleUser.profile.email}" google account has been connected`,
 				'i',
 			),
 		),
@@ -294,26 +297,52 @@ test('logs user in after GitHub OAuth if they are already registered', async ({
 
 	// internally, a connection (rather than a new user) has been created:
 	await prisma.connection.findFirstOrThrow({
-		where: { providerName: 'github', userId: user.id },
+		where: { providerName: 'google', userId: user.id },
 	})
 })
 
-test('shows help texts on entering invalid details on onboarding page after GitHub OAuth', async ({
+test('signs in from the login page with Google when already connected', async ({
 	page,
 	navigate,
-	prepareGitHubUser,
+	prepareGoogleUser,
 }) => {
-	const ghUser = await prepareGitHubUser()
+	const googleUser = await prepareGoogleUser()
+	await prisma.user.create({
+		data: {
+			email: normalizeEmail(googleUser.profile.email),
+			firstName: googleUser.profile.given_name,
+			lastName: googleUser.profile.family_name,
+			connections: {
+				create: { providerName: 'google', providerId: googleUser.profile.sub },
+			},
+		},
+	})
+
+	await navigate('/login')
+	await page.getByRole('button', { name: /sign in with google/i }).click()
+
+	await expect(page).toHaveURL('/')
+	await expect(page.getByRole('link', { name: /user menu/i })).toContainText(
+		googleUser.profile.given_name,
+	)
+})
+
+test('shows help texts on entering invalid details on onboarding page after Google OAuth', async ({
+	page,
+	navigate,
+	prepareGoogleUser,
+}) => {
+	const googleUser = await prepareGoogleUser()
 
 	await navigate('/signup')
-	await page.getByRole('button', { name: /signup with github/i }).click()
+	await page.getByRole('button', { name: /sign up with google/i }).click()
 
-	await expect(page).toHaveURL(/\/onboarding\/github/)
+	await expect(page).toHaveURL(/\/onboarding\/google/)
 	await expect(
 		page.getByRole('heading', { name: /welcome aboard/i }),
 	).toBeVisible()
 	await expect(
-		page.getByText(`Your email: ${ghUser.primaryEmail}`),
+		page.getByText(`Your email: ${googleUser.profile.email}`),
 	).toBeVisible()
 
 	const lastNameInput = page.getByRole('textbox', { name: /^last name/i })
@@ -338,7 +367,7 @@ test('shows help texts on entering invalid details on onboarding page after GitH
 			/you must agree to the terms of service and privacy policy/i,
 		),
 	).toBeVisible()
-	await expect(page).toHaveURL(/\/onboarding\/github/)
+	await expect(page).toHaveURL(/\/onboarding\/google/)
 
 	// too long last name
 	await lastNameInput.fill('x'.repeat(NAME_MAX_LENGTH + 1))
@@ -353,7 +382,7 @@ test('shows help texts on entering invalid details on onboarding page after GitH
 	await expect(
 		page.getByText(/must agree to the terms of service and privacy policy/i),
 	).toBeVisible()
-	await expect(page).toHaveURL(/\/onboarding\/github/)
+	await expect(page).toHaveURL(/\/onboarding\/google/)
 
 	// we are all set up and ...
 
