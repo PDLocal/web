@@ -23,7 +23,14 @@ import {
 	targetQueryParam,
 	typeQueryParam,
 	type VerificationTypes,
+	CODE_EXPIRED_MESSAGE,
 } from './verify.tsx'
+
+// How long an emailed code (signup, forgot password, change email) stays
+// valid. Generous on purpose: many PD Local users type slowly, and the email
+// can land in spam first, so the stock 10 minutes expired before people
+// could use it.
+export const EMAIL_CODE_PERIOD = 60 * 60
 
 export type VerifyFunctionArgs = {
 	request: Request
@@ -111,30 +118,38 @@ export async function prepareVerification({
 	return { otp, redirectTo, verifyUrl }
 }
 
-export async function isCodeValid({
-	code,
-	type,
-	target,
-}: {
+type CodeCheck = {
 	code: string
 	type: VerificationTypes | typeof twoFAVerifyVerificationType
 	target: string
-}) {
-	const verification = await prisma.verification.findUnique({
-		where: {
-			target_type: { target, type },
-			OR: [{ expiresAt: { gt: new Date() } }, { expiresAt: null }],
-		},
-		select: { algorithm: true, secret: true, period: true, charSet: true },
-	})
-	if (!verification) return false
-	const result = await verifyTOTP({
-		otp: code,
-		...verification,
-	})
-	if (!result) return false
+}
 
-	return true
+// 'expired' means a code was sent but its time ran out, so the person needs
+// a new one rather than to retype it.
+export async function getCodeStatus({
+	code,
+	type,
+	target,
+}: CodeCheck): Promise<'valid' | 'invalid' | 'expired'> {
+	const verification = await prisma.verification.findUnique({
+		where: { target_type: { target, type } },
+		select: {
+			algorithm: true,
+			secret: true,
+			period: true,
+			charSet: true,
+			expiresAt: true,
+		},
+	})
+	if (!verification) return 'invalid'
+	const { expiresAt, ...totpConfig } = verification
+	if (expiresAt && expiresAt <= new Date()) return 'expired'
+	const result = await verifyTOTP({ otp: code, ...totpConfig })
+	return result ? 'valid' : 'invalid'
+}
+
+export async function isCodeValid(args: CodeCheck) {
+	return (await getCodeStatus(args)) === 'valid'
 }
 
 export async function validateRequest(
@@ -143,16 +158,17 @@ export async function validateRequest(
 ) {
 	const submission = await parseWithZod(body, {
 		schema: VerifySchema.superRefine(async (data, ctx) => {
-			const codeIsValid = await isCodeValid({
+			const codeStatus = await getCodeStatus({
 				code: data[codeQueryParam],
 				type: data[typeQueryParam],
 				target: data[targetQueryParam],
 			})
-			if (!codeIsValid) {
+			if (codeStatus !== 'valid') {
 				ctx.addIssue({
 					path: ['code'],
 					code: z.ZodIssueCode.custom,
-					message: `Invalid code`,
+					message:
+						codeStatus === 'expired' ? CODE_EXPIRED_MESSAGE : `Invalid code`,
 				})
 				return
 			}

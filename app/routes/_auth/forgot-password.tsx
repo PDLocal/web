@@ -13,7 +13,7 @@ import { sendEmail } from '#app/utils/email.server.ts'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
 import { EmailSchema } from '#app/utils/user-validation.ts'
 import { type Route } from './+types/forgot-password.ts'
-import { prepareVerification } from './verify.server.ts'
+import { EMAIL_CODE_PERIOD, prepareVerification } from './verify.server.ts'
 
 export const handle: SEOHandle = {
 	getSitemapEntries: () => null,
@@ -57,7 +57,7 @@ export async function action({ request }: Route.ActionArgs) {
 	})
 
 	const { verifyUrl, redirectTo, otp } = await prepareVerification({
-		period: 10 * 60,
+		period: EMAIL_CODE_PERIOD,
 		request,
 		type: 'reset-password',
 		target: email,

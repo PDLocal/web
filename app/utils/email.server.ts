@@ -23,7 +23,8 @@ const resendSuccessSchema = z.object({
 
 export async function sendEmail({
 	react,
-	from = 'hello@pdlocal.org',
+	// The display name is what inboxes show in the From column.
+	from = 'PD Local <hello@pdlocal.org>',
 	...options
 }: {
 	from?: string

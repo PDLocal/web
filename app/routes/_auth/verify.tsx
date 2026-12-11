@@ -1,7 +1,7 @@
 import { getFormProps, getInputProps, useForm } from '@conform-to/react'
 import { getZodConstraint, parseWithZod } from '@conform-to/zod'
 import { type SEOHandle } from '@nasa-gcn/remix-seo'
-import { Form, useSearchParams } from 'react-router'
+import { Form, Link, useSearchParams } from 'react-router'
 import { HoneypotInputs } from 'remix-utils/honeypot/react'
 import { z } from 'zod'
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
@@ -24,6 +24,16 @@ export const redirectToQueryParam = 'redirectTo'
 const types = ['onboarding', 'reset-password', 'change-email', '2fa'] as const
 const VerificationTypeSchema = z.enum(types)
 export type VerificationTypes = z.infer<typeof VerificationTypeSchema>
+
+export const CODE_EXPIRED_MESSAGE = 'This code has expired'
+
+// Where to go for a fresh code when one has expired. 2FA codes come from
+// the person's authenticator app and never expire this way.
+const newCodePaths: Partial<Record<VerificationTypes, string>> = {
+	onboarding: '/signup',
+	'reset-password': '/forgot-password',
+	'change-email': '/settings/profile/change-email',
+}
 
 export const VerifySchema = z.object({
 	[codeQueryParam]: z.string().min(6).max(6),
@@ -84,6 +94,10 @@ export default function VerifyRoute({ actionData }: Route.ComponentProps) {
 		},
 	})
 
+	const codeExpired =
+		fields[codeQueryParam].errors?.includes(CODE_EXPIRED_MESSAGE) ?? false
+	const newCodePath = type ? newCodePaths[type] : undefined
+
 	return (
 		<main className="container flex flex-col justify-center pt-20 pb-32">
 			<div className="text-center">
@@ -134,6 +148,13 @@ export default function VerifyRoute({ actionData }: Route.ComponentProps) {
 						</StatusButton>
 					</Form>
 				</div>
+				{codeExpired && newCodePath ? (
+					<p className="text-body-sm mt-4 text-center">
+						<Link to={newCodePath} className="underline">
+							Send me a new code
+						</Link>
+					</p>
+				) : null}
 			</div>
 		</main>
 	)

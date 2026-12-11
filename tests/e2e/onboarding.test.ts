@@ -63,7 +63,7 @@ test('onboarding with link', async ({ page, navigate, getOnboardingData }) => {
 	const email = await readEmail(onboardingData.email)
 	invariant(email, 'Email not found')
 	expect(email.to).toBe(onboardingData.email.toLowerCase())
-	expect(email.from).toBe('hello@pdlocal.org')
+	expect(email.from).toBe('PD Local <hello@pdlocal.org>')
 	expect(email.subject).toMatch(/welcome/i)
 	const onboardingUrl = extractUrl(email.text) as AppPages
 	invariant(onboardingUrl, 'Onboarding URL not found')
@@ -148,7 +148,7 @@ test('onboarding with a short code', async ({
 	const email = await readEmail(onboardingData.email)
 	invariant(email, 'Email not found')
 	expect(email.to).toBe(onboardingData.email.toLowerCase())
-	expect(email.from).toBe('hello@pdlocal.org')
+	expect(email.from).toBe('PD Local <hello@pdlocal.org>')
 	expect(email.subject).toMatch(/welcome/i)
 	const codeMatch = email.text.match(CODE_REGEX)
 	const code = codeMatch?.groups?.code
@@ -157,6 +157,42 @@ test('onboarding with a short code', async ({
 	await page.getByRole('button', { name: /submit/i }).click()
 
 	await expect(page).toHaveURL(`/onboarding`)
+})
+
+test('an expired signup code says so and offers a new one', async ({
+	page,
+	navigate,
+	getOnboardingData,
+}) => {
+	const onboardingData = getOnboardingData()
+
+	await navigate('/signup')
+	await page.getByRole('textbox', { name: /email/i }).fill(onboardingData.email)
+	await page.getByRole('button', { name: /submit/i }).click()
+	await expect(page.getByText(/check your email/i)).toBeVisible()
+
+	const email = await readEmail(onboardingData.email)
+	invariant(email, 'Email not found')
+	const code = email.text.match(CODE_REGEX)?.groups?.code
+	invariant(code, 'Onboarding code not found')
+
+	// the code's time runs out before the person gets to it
+	await prisma.verification.update({
+		where: {
+			target_type: {
+				target: onboardingData.email.toLowerCase(),
+				type: 'onboarding',
+			},
+		},
+		data: { expiresAt: new Date(Date.now() - 1000) },
+	})
+
+	await page.getByRole('textbox', { name: /code/i }).fill(code)
+	await page.getByRole('button', { name: /submit/i }).click()
+
+	await expect(page.getByText('This code has expired')).toBeVisible()
+	await page.getByRole('link', { name: /send me a new code/i }).click()
+	await expect(page).toHaveURL('/signup')
 })
 
 test('completes onboarding after GitHub OAuth given valid user details', async ({
@@ -361,7 +397,7 @@ test('reset password with a link', async ({
 	invariant(email, 'Email not found')
 	expect(email.subject).toMatch(/password reset/i)
 	expect(email.to).toBe(user.email.toLowerCase())
-	expect(email.from).toBe('hello@pdlocal.org')
+	expect(email.from).toBe('PD Local <hello@pdlocal.org>')
 	const resetPasswordUrl = extractUrl(email.text) as AppPages
 	invariant(resetPasswordUrl, 'Reset password URL not found')
 	await navigate(resetPasswordUrl)
@@ -417,7 +453,7 @@ test('reset password with a short code', async ({
 	invariant(email, 'Email not found')
 	expect(email.subject).toMatch(/password reset/i)
 	expect(email.to).toBe(user.email)
-	expect(email.from).toBe('hello@pdlocal.org')
+	expect(email.from).toBe('PD Local <hello@pdlocal.org>')
 	const codeMatch = email.text.match(CODE_REGEX)
 	const code = codeMatch?.groups?.code
 	invariant(code, 'Reset Password code not found')
