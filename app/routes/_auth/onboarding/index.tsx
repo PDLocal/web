@@ -1,6 +1,6 @@
 import { getFormProps, getInputProps, useForm } from '@conform-to/react'
 import { getZodConstraint, parseWithZod } from '@conform-to/zod'
-import { data, redirect, Form, useSearchParams } from 'react-router'
+import { data, redirect, Form, useSearchParams, Link } from 'react-router'
 import { HoneypotInputs } from 'remix-utils/honeypot/react'
 import { safeRedirect } from 'remix-utils/safe-redirect'
 import { z } from 'zod'
@@ -203,8 +203,30 @@ export default function OnboardingRoute({
 					<CheckboxField
 						labelProps={{
 							htmlFor: fields.agreeToTermsOfServiceAndPrivacyPolicy.id,
-							children:
-								'Do you agree to our Terms of Service and Privacy Policy?',
+							// New tab, so following a link doesn't lose what's typed here.
+							children: (
+								<>
+									Do you agree to our{' '}
+									<Link
+										to="/tos"
+										target="_blank"
+										rel="noopener"
+										className="underline"
+									>
+										Terms of Service
+									</Link>{' '}
+									and{' '}
+									<Link
+										to="/privacy"
+										target="_blank"
+										rel="noopener"
+										className="underline"
+									>
+										Privacy Policy
+									</Link>
+									?
+								</>
+							),
 						}}
 						buttonProps={getInputProps(
 							fields.agreeToTermsOfServiceAndPrivacyPolicy,

@@ -11,6 +11,7 @@ import {
 	type Params,
 	Form,
 	useSearchParams,
+	Link,
 } from 'react-router'
 import { safeRedirect } from 'remix-utils/safe-redirect'
 import { z } from 'zod'
@@ -224,8 +225,30 @@ export default function OnboardingProviderRoute({
 					<CheckboxField
 						labelProps={{
 							htmlFor: fields.agreeToTermsOfServiceAndPrivacyPolicy.id,
-							children:
-								'Do you agree to our Terms of Service and Privacy Policy?',
+							// New tab, so following a link doesn't lose what's typed here.
+							children: (
+								<>
+									Do you agree to our{' '}
+									<Link
+										to="/tos"
+										target="_blank"
+										rel="noopener"
+										className="underline"
+									>
+										Terms of Service
+									</Link>{' '}
+									and{' '}
+									<Link
+										to="/privacy"
+										target="_blank"
+										rel="noopener"
+										className="underline"
+									>
+										Privacy Policy
+									</Link>
+									?
+								</>
+							),
 						}}
 						buttonProps={getInputProps(
 							fields.agreeToTermsOfServiceAndPrivacyPolicy,
