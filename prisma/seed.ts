@@ -75,6 +75,9 @@ async function seed() {
 			name: 'Koala Crew',
 			description: 'A group for koalas and the people who love them',
 			zipcode: '94103',
+			image: {
+				create: { objectKey: 'user/kody.png', altText: 'Kody the koala' },
+			},
 			memberships: {
 				create: { userId: kody.id, isOrganizer: true },
 			},
