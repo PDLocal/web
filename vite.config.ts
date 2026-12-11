@@ -55,7 +55,11 @@ export default defineConfig((config) => {
 			cacheServerStubPlugin,
 			envOnlyMacros(),
 			tailwindcss(),
-			reactRouterDevTools(),
+			reactRouterDevTools({
+				// The component inspector defaults to Shift + Cmd, which fires on every
+				// Cmd-Shift-4 screenshot on macOS. Use Ctrl-Shift instead.
+				tanstackConfig: { inspectHotkey: ['Control', 'Shift'] },
+			}),
 
 			iconsSpritesheet({
 				inputDir: './other/svg-icons',
