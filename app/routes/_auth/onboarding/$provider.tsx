@@ -193,7 +193,7 @@ export default function OnboardingProviderRoute({
 						<div className="mb-4 flex flex-col items-center justify-center gap-4">
 							<img
 								src={fields.imageUrl.initialValue}
-								alt="Profile"
+								alt="Your profile photo"
 								className="size-24 rounded-full"
 							/>
 							<p className="text-body-sm text-muted-foreground">

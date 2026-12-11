@@ -57,8 +57,10 @@ export default function PrivacyRoute() {
 						</li>
 						<li>A profile photo, if you choose to add one.</li>
 						<li>
-							If you sign in with GitHub, your GitHub account ID, so we can
-							recognize you next time.
+							If you sign in with Google, your Google account ID, so we can
+							recognize you next time. When you sign up with Google, we start
+							your profile with the name and photo from your Google account. You
+							can change them.
 						</li>
 						<li>
 							If you set up a passkey, its public key. The private part stays on
@@ -134,7 +136,8 @@ export default function PrivacyRoute() {
 							IP address and basic browser information.
 						</li>
 						<li>
-							<strong>GitHub</strong>, only if you choose to sign in with it.
+							<strong>Google</strong>, only if you choose to sign in with it.
+							Google tells us your name, email address, and profile photo.
 						</li>
 					</ul>
 				</section>

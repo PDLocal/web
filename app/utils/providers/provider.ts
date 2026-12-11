@@ -7,6 +7,8 @@ export type ProviderUser = {
 	email: string
 	username?: string
 	name?: string
+	firstName?: string
+	lastName?: string
 	imageUrl?: string
 }
 

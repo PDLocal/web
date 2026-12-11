@@ -16,11 +16,10 @@ const schema = z.object({
 	TURNSTILE_SECRET_KEY: z.string(),
 	// Set by `npm run dev`/vitest to enable MSW mocks instead of real network calls.
 	MOCKS: z.enum(['true', 'false']).optional(),
-	// If you plan to use GitHub auth, remove the .optional()
-	GITHUB_CLIENT_ID: z.string().optional(),
-	GITHUB_CLIENT_SECRET: z.string().optional(),
-	GITHUB_REDIRECT_URI: z.string().optional(),
-	GITHUB_TOKEN: z.string().optional(),
+	// "Sign in with Google". Without all three, the Google button won't work.
+	GOOGLE_CLIENT_ID: z.string().optional(),
+	GOOGLE_CLIENT_SECRET: z.string().optional(),
+	GOOGLE_REDIRECT_URI: z.string().optional(),
 
 	ALLOW_INDEXING: z.enum(['true', 'false']).optional(),
 

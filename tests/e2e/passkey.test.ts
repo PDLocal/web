@@ -19,7 +19,9 @@ async function setupWebAuthn(page: Page) {
 	return { client, authenticatorId: result.authenticatorId }
 }
 
-test('Users can register and use passkeys', async ({
+// Skipped while passkey login is hidden on /login (#22, SHOW_PASSKEY_LOGIN
+// in app/routes/_auth/login.tsx). Re-enable when the button comes back.
+test.skip('Users can register and use passkeys', async ({
 	page,
 	navigate,
 	login,

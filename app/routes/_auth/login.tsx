@@ -22,6 +22,11 @@ import { EmailSchema, PasswordSchema } from '#app/utils/user-validation.ts'
 import { type Route } from './+types/login.ts'
 import { handleNewSession } from './login.server.ts'
 
+// Passkey login is hidden for now (#22) so the page shows just two buttons:
+// "Log in" and "Sign in with Google". The code stays so it's easy to bring
+// back. Users can still register passkeys in their profile settings.
+const SHOW_PASSKEY_LOGIN = false
+
 export const handle: SEOHandle = {
 	getSitemapEntries: () => null,
 }
@@ -104,7 +109,7 @@ export default function LoginPage({ actionData }: Route.ComponentProps) {
 				<div className="flex flex-col gap-3 text-center">
 					<h1 className="text-h1">Welcome back!</h1>
 					<p className="text-body-md text-muted-foreground">
-						Please enter your details.
+						Please enter your email or Sign in with Google
 					</p>
 				</div>
 				<Spacer size="xs" />
@@ -171,12 +176,14 @@ export default function LoginPage({ actionData }: Route.ComponentProps) {
 								</StatusButton>
 							</div>
 						</Form>
-						<div className="mt-5 flex flex-col gap-5">
-							<PasskeyLogin
-								redirectTo={redirectTo}
-								remember={fields.remember.value === 'on'}
-							/>
-						</div>
+						{SHOW_PASSKEY_LOGIN ? (
+							<div className="mt-5 flex flex-col gap-5">
+								<PasskeyLogin
+									redirectTo={redirectTo}
+									remember={fields.remember.value === 'on'}
+								/>
+							</div>
+						) : null}
 						<ul className="mt-5 flex flex-col gap-5">
 							{providerNames.map((providerName) => (
 								<li key={providerName}>

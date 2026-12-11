@@ -124,7 +124,7 @@ export default function SignupRoute({
 			<div className="text-center">
 				<h1 className="text-h1">Let's start your journey!</h1>
 				<p className="text-body-md text-muted-foreground mt-3">
-					Please enter your email.
+					Please enter your email or Sign up with Google
 				</p>
 			</div>
 			<div className="mx-auto mt-16 max-w-sm min-w-full sm:min-w-[368px]">
@@ -158,16 +158,13 @@ export default function SignupRoute({
 				</Form>
 				<ul className="flex flex-col gap-4 py-4">
 					{providerNames.map((providerName) => (
-						<>
-							<hr />
-							<li key={providerName}>
-								<ProviderConnectionForm
-									type="Signup"
-									providerName={providerName}
-									redirectTo={redirectTo}
-								/>
-							</li>
-						</>
+						<li key={providerName}>
+							<ProviderConnectionForm
+								type="Signup"
+								providerName={providerName}
+								redirectTo={redirectTo}
+							/>
+						</li>
 					))}
 				</ul>
 			</div>
