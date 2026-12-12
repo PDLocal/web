@@ -176,14 +176,9 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 }
 
 async function makeSession(
-	{
-		request,
-		userId,
-		redirectTo,
-	}: { request: Request; userId: string; redirectTo?: string | null },
+	{ request, userId }: { request: Request; userId: string },
 	responseInit?: ResponseInit,
 ) {
-	redirectTo ??= '/'
 	const session = await prisma.session.create({
 		select: { id: true, expirationDate: true, userId: true },
 		data: {
@@ -192,7 +187,7 @@ async function makeSession(
 		},
 	})
 	return handleNewSession(
-		{ request, session, redirectTo, remember: true },
+		{ request, session, remember: true },
 		{ headers: combineHeaders(responseInit?.headers, destroyRedirectTo) },
 	)
 }

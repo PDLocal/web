@@ -7,12 +7,27 @@ import { prisma } from '#app/utils/db.server.ts'
 import { combineResponseInits } from '#app/utils/misc.tsx'
 import { authSessionStorage } from '#app/utils/session.server.ts'
 import { redirectWithToast } from '#app/utils/toast.server.ts'
+import { MEMBERSHIP_STATUS } from '#app/utils/user.ts'
 import { verifySessionStorage } from '#app/utils/verification.server.ts'
 import { getRedirectToUrl, type VerifyFunctionArgs } from './verify.server.ts'
 
 const verifiedTimeKey = 'verified-time'
 const unverifiedSessionIdKey = 'unverified-session-id'
 const rememberKey = 'remember'
+
+/**
+ * Where to send a user after login when they weren't headed anywhere specific:
+ * their group's page if they're an approved member of a group, otherwise the
+ * home page. Someone in several groups goes to the one they joined first.
+ */
+async function getDefaultRedirect(userId: string) {
+	const membership = await prisma.groupMembership.findFirst({
+		select: { groupId: true },
+		where: { userId, status: MEMBERSHIP_STATUS.approved },
+		orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+	})
+	return membership ? `/groups/${membership.groupId}` : '/'
+}
 
 export async function handleNewSession(
 	{
@@ -65,7 +80,7 @@ export async function handleNewSession(
 		authSession.set(sessionKey, session.id)
 
 		return redirect(
-			safeRedirect(redirectTo),
+			safeRedirect(redirectTo, await getDefaultRedirect(session.userId)),
 			combineResponseInits(
 				{
 					headers: {
@@ -98,12 +113,13 @@ export async function handleVerification({
 	const remember = verifySession.get(rememberKey)
 	const { redirectTo } = submission.value
 	const headers = new Headers()
+	let defaultRedirect = '/'
 	authSession.set(verifiedTimeKey, Date.now())
 
 	const unverifiedSessionId = verifySession.get(unverifiedSessionIdKey)
 	if (unverifiedSessionId) {
 		const session = await prisma.session.findUnique({
-			select: { expirationDate: true },
+			select: { expirationDate: true, userId: true },
 			where: { id: unverifiedSessionId },
 		})
 		if (!session) {
@@ -113,6 +129,7 @@ export async function handleVerification({
 				description: 'Could not find session to verify. Please try again.',
 			})
 		}
+		defaultRedirect = await getDefaultRedirect(session.userId)
 		authSession.set(sessionKey, unverifiedSessionId)
 
 		headers.append(
@@ -133,7 +150,7 @@ export async function handleVerification({
 		await verifySessionStorage.destroySession(verifySession),
 	)
 
-	return redirect(safeRedirect(redirectTo), { headers })
+	return redirect(safeRedirect(redirectTo, defaultRedirect), { headers })
 }
 
 export async function shouldRequestTwoFA(request: Request) {

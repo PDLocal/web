@@ -57,8 +57,8 @@ a backup in the project folder was once committed and pushed to the public repo
 by accident.
 
 ```sh
-mkdir -p ~/pdlocal-backups && chmod 700 ~/pdlocal-backups
-fly ssh sftp get /backups/backup-$(date +%F).db ~/pdlocal-backups/backup-$(date +%F).db --app pdlocal
+mkdir -p ~/dbdumps/pdlocal && chmod 700 ~/dbdumps/pdlocal
+fly ssh sftp get /backups/backup-$(date +%F).db ~/dbdumps/pdlocal/prod_backup.$(date +%F).db --app pdlocal
 ```
 
 `/backups` isn't on the persistent volume, so the server's copy is gone after

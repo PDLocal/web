@@ -409,6 +409,40 @@ test('login as existing user', async ({ page, navigate, insertNewUser }) => {
 	await expect(page.getByRole('link', { name: 'User menu' })).toBeVisible()
 })
 
+test('login as a group member goes to the group page', async ({
+	page,
+	navigate,
+	insertNewUser,
+}) => {
+	const password = faker.internet.password()
+	const user = await insertNewUser({ password })
+	const group = await prisma.group.create({
+		data: {
+			name: faker.company.name(),
+			zipcode: '15203',
+			memberships: { create: { userId: user.id } },
+		},
+	})
+	try {
+		await navigate('/login')
+		await page.getByRole('textbox', { name: /email/i }).fill(user.email)
+		await page.getByLabel(/^password$/i).fill(password)
+		await page.getByRole('button', { name: /log in/i }).click()
+
+		await expect(page).toHaveURL(`/groups/${group.id}`)
+		await expect(page.getByRole('heading', { name: group.name })).toBeVisible()
+
+		// they can get back to the group page after leaving it
+		await page.getByRole('link', { name: 'PD Local' }).first().click()
+		await expect(page).toHaveURL('/')
+		await page.getByRole('link', { name: 'User menu' }).click()
+		await page.getByRole('menuitem', { name: group.name }).click()
+		await expect(page).toHaveURL(`/groups/${group.id}`)
+	} finally {
+		await prisma.group.delete({ where: { id: group.id } })
+	}
+})
+
 test('reset password with a link', async ({
 	page,
 	navigate,

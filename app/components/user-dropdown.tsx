@@ -40,7 +40,16 @@ export function UserDropdown() {
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuPortal>
-				<DropdownMenuContent sideOffset={8} align="end">
+				<DropdownMenuContent sideOffset={8} align="end" className="max-w-72">
+					{user.memberships.map(({ groupId, group }) => (
+						<DropdownMenuItem key={groupId} asChild>
+							<Link prefetch="intent" to={`/groups/${groupId}`}>
+								<Icon className="text-body-md shrink-0" name="group">
+									<span className="min-w-0 break-words">{group.name}</span>
+								</Icon>
+							</Link>
+						</DropdownMenuItem>
+					))}
 					<DropdownMenuItem asChild>
 						<Link prefetch="intent" to={`/users/${user.id}`}>
 							<Icon className="text-body-md" name="avatar">

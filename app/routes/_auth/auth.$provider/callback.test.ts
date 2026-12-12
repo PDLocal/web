@@ -212,6 +212,32 @@ test('if a user is not logged in, but the connection exists, make a session', as
 	await expect(response).toHaveSessionForUser(userId)
 })
 
+test('a group member who logs in goes to their group page', async () => {
+	const googleUser = await insertGoogleUser()
+	const { userId } = await setupUser()
+	await prisma.connection.create({
+		data: {
+			providerName: GOOGLE_PROVIDER_NAME,
+			providerId: googleUser.profile.sub,
+			userId,
+		},
+	})
+	const group = await prisma.group.create({
+		data: {
+			name: 'Test group',
+			zipcode: '12345',
+			memberships: { create: { userId } },
+		},
+	})
+	const request = await setupRequest({ code: googleUser.code })
+	const response = await loader({
+		request,
+		...LOADER_ARGS_BASE,
+	})
+	expect(response).toHaveRedirect(`/groups/${group.id}`)
+	await expect(response).toHaveSessionForUser(userId)
+})
+
 test('if a user is not logged in, but the connection exists and they have enabled 2FA, send them to verify their 2FA and do not make a session', async () => {
 	const googleUser = await insertGoogleUser()
 	const { userId } = await setupUser()
@@ -238,7 +264,6 @@ test('if a user is not logged in, but the connection exists and they have enable
 	const searchParams = new URLSearchParams({
 		type: twoFAVerificationType,
 		target: userId,
-		redirectTo: '/',
 	})
 	expect(response).toHaveRedirect(`/verify?${searchParams}`)
 })
