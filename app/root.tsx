@@ -104,6 +104,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 							// must never grant member or organizer status.
 							memberships: {
 								where: { status: MEMBERSHIP_STATUS.approved },
+								// Same order login uses to pick a member's group page.
+								orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
 								select: {
 									groupId: true,
 									isOrganizer: true,

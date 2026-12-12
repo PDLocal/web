@@ -431,6 +431,13 @@ test('login as a group member goes to the group page', async ({
 
 		await expect(page).toHaveURL(`/groups/${group.id}`)
 		await expect(page.getByRole('heading', { name: group.name })).toBeVisible()
+
+		// they can get back to the group page after leaving it
+		await page.getByRole('link', { name: 'PD Local' }).first().click()
+		await expect(page).toHaveURL('/')
+		await page.getByRole('link', { name: 'User menu' }).click()
+		await page.getByRole('menuitem', { name: group.name }).click()
+		await expect(page).toHaveURL(`/groups/${group.id}`)
 	} finally {
 		await prisma.group.delete({ where: { id: group.id } })
 	}
