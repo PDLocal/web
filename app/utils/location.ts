@@ -173,6 +173,28 @@ export function kmToMiles(km: number) {
 	return km / KM_PER_MILE
 }
 
+/**
+ * The search radius choices for each unit (#7). The km choices are round
+ * numbers near the mile ones (5, 10 and 20 miles are about 8, 16 and 32 km).
+ */
+export const RADIUS_OPTIONS: Record<DistanceUnit, readonly number[]> = {
+	mi: [5, 10, 20],
+	km: [10, 15, 30],
+}
+
+export const DEFAULT_RADIUS: Record<DistanceUnit, number> = { mi: 10, km: 15 }
+
+/** Converts a radius in the given unit to kilometres. */
+export function radiusToKm(radius: number, unit: DistanceUnit) {
+	return unit === 'mi' ? milesToKm(radius) : radius
+}
+
+/** "10 miles" or "15 km" */
+export function formatRadius(radius: number, unit: DistanceUnit) {
+	if (unit === 'km') return `${radius} km`
+	return `${radius} ${radius === 1 ? 'mile' : 'miles'}`
+}
+
 /** A distance for people to read, such as "about 4 miles" or "about 6 km". */
 export function formatDistance(km: number, unit: DistanceUnit) {
 	const value = unit === 'mi' ? kmToMiles(km) : km

@@ -1,13 +1,14 @@
 import { getFormProps, getInputProps, useForm } from '@conform-to/react'
 import { getZodConstraint, parseWithZod } from '@conform-to/zod'
 import * as React from 'react'
-import { Form } from 'react-router'
+import { Form, Link } from 'react-router'
 import { HoneypotInputs } from 'remix-utils/honeypot/react'
 import { ErrorList, Field } from '#app/components/forms.tsx'
 import { TurnstileWidget } from '#app/components/turnstile-widget.tsx'
 import { buttonVariants } from '#app/components/ui/button.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
 import { useIsPending } from '#app/utils/misc.tsx'
+import { getUserTier, useOptionalUser } from '#app/utils/user.ts'
 import { ContactSchema } from './+landing/waitlist-schema.ts'
 import { type Route } from './+types/index.ts'
 
@@ -58,6 +59,10 @@ function Section({
 }
 
 function Hero() {
+	// Logged-in users who aren't in a group yet (and aren't admins) are
+	// invited to find one (#7). Everyone else sees the waitlist.
+	const canDiscover = getUserTier(useOptionalUser()) === 'registered'
+	const ctaClassName = `${buttonVariants({ size: 'lg' })} focus-visible:ring-ring mt-10 inline-block focus-visible:ring-2 focus-visible:ring-offset-2`
 	return (
 		<Section className="text-center">
 			{/* PLACEHOLDER COPY — on-topic but not final; a content creator will replace this. */}
@@ -67,12 +72,15 @@ function Hero() {
 				people who care for them — to find support, real information, and each
 				other.
 			</p>
-			<a
-				href="#waitlist"
-				className={`${buttonVariants({ size: 'lg' })} focus-visible:ring-ring mt-10 inline-block focus-visible:ring-2 focus-visible:ring-offset-2`}
-			>
-				Join the Waitlist
-			</a>
+			{canDiscover ? (
+				<Link to="/discover" className={`${ctaClassName} h-auto py-4 text-lg`}>
+					Discover local groups
+				</Link>
+			) : (
+				<a href="#waitlist" className={ctaClassName}>
+					Join the Waitlist
+				</a>
+			)}
 		</Section>
 	)
 }

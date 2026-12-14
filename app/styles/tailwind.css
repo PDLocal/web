@@ -218,6 +218,11 @@
 }
 
 @layer base {
+	/* Keep the page behind a modal <dialog> from scrolling (Dialog component). */
+	html:has(dialog[open]:modal) {
+		overflow: hidden;
+	}
+
 	*,
 	::after,
 	::before,
