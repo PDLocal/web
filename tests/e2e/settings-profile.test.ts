@@ -82,11 +82,11 @@ test('Users can update their profile photo', async ({
 
 	await expect(page).toHaveURL(`/settings/profile/photo`)
 
-	// Target the photo page's file input directly: a role-based /change/i
-	// lookup could match the previous page's "Save changes" button before the
-	// photo page has rendered. setInputFiles waits for the input to appear.
+	// The file input is labelled "Change". Match it exactly: a loose /change/i
+	// would also match the profile page's "Change profile photo" link if that
+	// page were still showing. setInputFiles waits for the input to appear.
 	await page
-		.locator('input[type="file"][name="photoFile"]')
+		.getByLabel('Change', { exact: true })
 		.setInputFiles('./tests/fixtures/images/user/kody.png')
 
 	await page.getByRole('button', { name: /save/i }).click()
@@ -149,6 +149,8 @@ test('Users can set, fix and remove their location', async ({
 }) => {
 	const user = await login()
 	await navigate('/settings/profile')
+	// The form shows its errors via JavaScript, so wait until the page has it.
+	await page.waitForLoadState('networkidle')
 
 	const country = page.getByRole('combobox', { name: /^country/i })
 	const postalCode = page.getByRole('textbox', { name: /^zip code/i })
