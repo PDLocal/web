@@ -10,6 +10,7 @@ async function seed() {
 	const totalUsers = 5
 	console.time(`👤 Created ${totalUsers} users...`)
 	const userImages = await getUserImages()
+	const userIds: Array<string> = []
 
 	for (let index = 0; index < totalUsers; index++) {
 		const userData = createUser()
@@ -21,6 +22,7 @@ async function seed() {
 				roles: { connect: { name: 'user' } },
 			},
 		})
+		userIds.push(user.id)
 
 		// Upload user profile image
 		const userImage = userImages[index % userImages.length]
@@ -89,6 +91,81 @@ async function seed() {
 	})
 
 	console.timeEnd(`🐨 Created admin user "kody"`)
+
+	console.time(`📍 Created groups to discover`)
+	// Groups at different distances from 94103 (San Francisco), for trying
+	// the find-a-group flow (#7). Fixed coordinates, so seeding never calls
+	// the geocoding API; they match tests/mocks/mapbox.ts.
+	const nearbyGroups = [
+		{
+			name: 'Mission Movers',
+			description:
+				'A walking group that meets Saturday mornings in Dolores Park.',
+			postalCode: '94110',
+			latitude: 37.7485,
+			longitude: -122.4184,
+			members: 3,
+		},
+		{
+			name: 'Peninsula Partners in Parkinson’s',
+			description:
+				'For people with PD and their care partners. Coffee first, then talk.',
+			postalCode: '94002',
+			latitude: 37.5161,
+			longitude: -122.2916,
+			members: 2,
+		},
+		{
+			name: 'Cupertino Care Circle',
+			description: null,
+			postalCode: '95014',
+			latitude: 37.323,
+			longitude: -122.0322,
+			members: 1,
+		},
+		{
+			name: 'Toronto PD Walkers',
+			description: 'Weekly walks along the waterfront.',
+			postalCode: 'M5V 3L9',
+			country: 'CA',
+			latitude: 43.6426,
+			longitude: -79.3871,
+			members: 2,
+		},
+	]
+	for (const [index, { members, ...group }] of nearbyGroups.entries()) {
+		const memberIds = Array.from(
+			{ length: members },
+			(_, i) => userIds[(index + i) % userIds.length]!,
+		)
+		await prisma.group.create({
+			data: {
+				...group,
+				memberships: {
+					create: memberIds.map((userId, i) => ({
+						userId,
+						isOrganizer: i === 0,
+					})),
+				},
+			},
+		})
+	}
+
+	// A user with a home location and no group, for trying the flow.
+	await prisma.user.create({
+		data: {
+			email: 'nora@example.com',
+			firstName: 'Nora',
+			lastName: 'Newcomer',
+			password: { create: createPassword('noralovesyou') },
+			roles: { connect: { name: 'user' } },
+			postalCode: '94103',
+			country: 'US',
+			latitude: 37.7726,
+			longitude: -122.4099,
+		},
+	})
+	console.timeEnd(`📍 Created groups to discover`)
 
 	console.timeEnd(`🌱 Database has been seeded`)
 }

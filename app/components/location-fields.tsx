@@ -32,8 +32,7 @@ export function LocationFields({
 		<fieldset className="mb-2" aria-describedby={helpId}>
 			<legend className="text-body-md font-semibold">{legend}</legend>
 			<p id={helpId} className="text-body-xs text-muted-foreground mt-1 mb-4">
-				We use your {terms.postalCodeNoun} to find groups near you. We never ask
-				for your street address.
+				We use your {terms.postalCodeNoun} to find groups near you.
 			</p>
 			<div className="mb-4">
 				<Label htmlFor={country.id}>Country</Label>
