@@ -67,6 +67,17 @@ export async function findGroupsNear(origin: Coordinates, radiusKm: number) {
 		.sort((a, b) => a.distanceKm - b.distanceKm)
 }
 
+/** The fields a group card shows (#7, #33), ready to send to the page. */
+export function toGroupCard({ createdAt, ...group }: NearbyGroup) {
+	return {
+		...group,
+		startedDisplay: createdAt.toLocaleDateString('en-US', {
+			month: 'long',
+			year: 'numeric',
+		}),
+	}
+}
+
 /**
  * Adds the user to the group as an approved member (#7: no approval step
  * yet). Does nothing if they already have a membership row, so joining twice

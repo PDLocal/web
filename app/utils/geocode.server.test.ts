@@ -3,7 +3,12 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { server } from '#tests/mocks/index.ts'
 import { KNOWN_POSTAL_CODES } from '#tests/mocks/mapbox.ts'
 import { consoleError } from '#tests/setup/setup-test-env.ts'
-import { geocodePostalCode, MAPBOX_FORWARD_URL } from './geocode.server.ts'
+import {
+	geocodePostalCode,
+	MAPBOX_FORWARD_URL,
+	MAPBOX_REVERSE_URL,
+	reverseGeocodePostalCode,
+} from './geocode.server.ts'
 import { prepareLocationForSave } from './location.server.ts'
 
 const originalToken = process.env.MAPBOX_ACCESS_TOKEN
@@ -170,5 +175,75 @@ describe('prepareLocationForSave', () => {
 			ok: false,
 			message: expect.stringMatching(/couldn't find 00000/i),
 		})
+	})
+})
+
+describe('reverseGeocodePostalCode', () => {
+	test('finds the postal code at a point, with permanent geocoding', async () => {
+		let requested: URL | undefined
+		server.events.on('request:start', ({ request }) => {
+			if (request.url.startsWith(MAPBOX_REVERSE_URL)) {
+				requested = new URL(request.url)
+			}
+		})
+		expect(
+			await reverseGeocodePostalCode(
+				{ latitude: 43.64, longitude: -79.39 },
+				{ permanent: true },
+			),
+		).toEqual({ status: 'found', postalCode: 'M5V 3L9', country: 'CA' })
+		server.events.removeAllListeners()
+		expect(requested?.searchParams.get('permanent')).toBe('true')
+		expect(requested?.searchParams.get('types')).toBe('postcode')
+		expect(requested?.searchParams.get('country')).toBe('us,ca')
+	})
+
+	test('says not-found where there is no postal code', async () => {
+		expect(
+			await reverseGeocodePostalCode(
+				{ latitude: 0, longitude: 0 },
+				{ permanent: true },
+			),
+		).toEqual({ status: 'not-found' })
+	})
+
+	test('ignores countries we do not support', async () => {
+		server.use(
+			http.get(MAPBOX_REVERSE_URL, () =>
+				HttpResponse.json({
+					features: [
+						{
+							properties: {
+								feature_type: 'postcode',
+								name: '75001',
+								context: { country: { country_code: 'FR' } },
+							},
+						},
+					],
+				}),
+			),
+		)
+		expect(
+			await reverseGeocodePostalCode(
+				{ latitude: 48.86, longitude: 2.34 },
+				{ permanent: true },
+			),
+		).toEqual({ status: 'not-found' })
+	})
+
+	test('is unavailable when Mapbox fails', async () => {
+		consoleError.mockImplementation(() => {})
+		server.use(
+			http.get(
+				MAPBOX_REVERSE_URL,
+				() => new HttpResponse(null, { status: 500 }),
+			),
+		)
+		expect(
+			await reverseGeocodePostalCode(
+				{ latitude: 37.77, longitude: -122.41 },
+				{ permanent: false },
+			),
+		).toEqual({ status: 'unavailable' })
 	})
 })

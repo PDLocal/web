@@ -112,8 +112,8 @@ test('searching where there are no groups offers to start one', async ({
 		page.getByRole('radio', { name: /within 10 miles/i }),
 	).toBeChecked()
 	await expect(
-		page.getByRole('link', { name: /start a group/i }),
-	).toHaveAttribute('href', '/groups/new')
+		page.getByRole('button', { name: /start a new group/i }),
+	).toBeVisible()
 
 	// A failed search keeps the user's choice instead of jumping back.
 	await page.getByRole('textbox', { name: /zip code/i }).fill('00000')
@@ -123,10 +123,6 @@ test('searching where there are no groups offers to start one', async ({
 	await expect(
 		page.getByRole('radio', { name: /within 5 miles/i }),
 	).toBeChecked()
-
-	// Starting a group (#33) isn't built yet.
-	await navigate('/groups/new')
-	await expect(page.getByText(/coming soon/i)).toBeVisible()
 })
 
 test.describe('with the browser sharing its location', () => {
