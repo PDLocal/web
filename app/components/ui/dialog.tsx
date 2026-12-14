@@ -45,7 +45,7 @@ export function Dialog({
 					if (event.target === event.currentTarget) event.currentTarget.close()
 				}}
 				className={cn(
-					'bg-background text-foreground m-auto w-[min(40rem,calc(100%-2rem))] max-w-none rounded-3xl p-0 shadow-xl backdrop:bg-black/60',
+					'bg-background text-foreground border-primary m-auto w-[min(40rem,calc(100%-2rem))] max-w-none rounded-3xl border p-0 shadow-xl backdrop:bg-black/60',
 					className,
 				)}
 			>
