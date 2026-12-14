@@ -17,6 +17,13 @@ model User {
   firstName String
   lastName  String
 
+  // Optional home location: postal code and country only, never a street
+  // address (#34). latitude/longitude come from geocoding them on save.
+  postalCode String?
+  country    String? // ISO 3166-1 alpha-2: "US" or "CA"
+  latitude   Float?
+  longitude  Float?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -155,7 +162,13 @@ model Group {
   id          String  @id @default(cuid())
   name        String
   description String?
-  zipcode     String
+  // Location: postal code and country only, never a street address (#34).
+  // latitude/longitude come from geocoding postalCode + country when the group
+  // is saved. They're optional only so groups made before #34 stay valid.
+  postalCode  String
+  country     String  @default("US") // ISO 3166-1 alpha-2: "US" or "CA"
+  latitude    Float?
+  longitude   Float?
   radius      Int     @default(25) // miles; placeholder, needs more thought
 
   createdAt DateTime @default(now())
@@ -164,7 +177,7 @@ model Group {
   image       GroupImage?
   memberships GroupMembership[]
 
-  @@index([zipcode])
+  @@index([country, postalCode])
 }
 
 model GroupImage {

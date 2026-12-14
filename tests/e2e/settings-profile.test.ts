@@ -20,7 +20,7 @@ test('Users can update their basic info', async ({ page, navigate, login }) => {
 		.getByRole('textbox', { name: /^last name/i })
 		.fill(newUserData.lastName)
 
-	await page.getByRole('button', { name: /^save/i }).click()
+	await page.getByRole('button', { name: /^save changes/i }).click()
 
 	await expect(async () => {
 		const updated = await prisma.user.findUniqueOrThrow({
@@ -140,4 +140,51 @@ test('Users can change their email address', async ({
 		errorMessage: 'Notice email was not sent',
 	})
 	expect(noticeEmail.subject).toContain('changed')
+})
+
+test('Users can set, fix and remove their location', async ({
+	page,
+	navigate,
+	login,
+}) => {
+	const user = await login()
+	await navigate('/settings/profile')
+
+	const country = page.getByRole('combobox', { name: /^country/i })
+	const postalCode = page.getByRole('textbox', { name: /^zip code/i })
+	const saveLocation = page.getByRole('button', { name: /^save location/i })
+
+	// A code the geocoder doesn't know is refused, and nothing is saved.
+	await postalCode.fill('00000')
+	await saveLocation.click()
+	await expect(page.getByText(/couldn't find 00000/i)).toBeVisible()
+	await expect(postalCode).toHaveAttribute('aria-invalid', 'true')
+
+	// A Canadian postal code, typed loosely, is saved in its standard form.
+	await country.selectOption('CA')
+	await postalCode.fill('m5v3l9')
+	await saveLocation.click()
+	await expect(page.getByText(/location is saved/i)).toBeVisible()
+	await expect(async () => {
+		const updated = await prisma.user.findUniqueOrThrow({
+			where: { id: user.id },
+			select: { postalCode: true, country: true, latitude: true },
+		})
+		expect(updated).toEqual({
+			postalCode: 'M5V 3L9',
+			country: 'CA',
+			latitude: expect.any(Number),
+		})
+	}).toPass()
+
+	// Clearing the code removes the location.
+	await postalCode.fill('')
+	await saveLocation.click()
+	await expect(async () => {
+		const updated = await prisma.user.findUniqueOrThrow({
+			where: { id: user.id },
+			select: { postalCode: true, country: true, latitude: true },
+		})
+		expect(updated).toEqual({ postalCode: null, country: null, latitude: null })
+	}).toPass()
 })

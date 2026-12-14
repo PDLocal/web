@@ -225,7 +225,7 @@ test('a group member who logs in goes to their group page', async () => {
 	const group = await prisma.group.create({
 		data: {
 			name: 'Test group',
-			zipcode: '12345',
+			postalCode: '12345',
 			memberships: { create: { userId } },
 		},
 	})

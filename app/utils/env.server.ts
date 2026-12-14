@@ -20,6 +20,10 @@ const schema = z.object({
 	GOOGLE_CLIENT_ID: z.string().optional(),
 	GOOGLE_CLIENT_SECRET: z.string().optional(),
 	GOOGLE_REDIRECT_URI: z.string().optional(),
+	// Mapbox geocoding (postal code to coordinates, #34). Server-only: never
+	// add it to getEnv(). Without it, saving a location fails with a friendly
+	// error. In dev and tests it starts with "MOCK_" so MSW answers instead.
+	MAPBOX_ACCESS_TOKEN: z.string().optional(),
 
 	ALLOW_INDEXING: z.enum(['true', 'false']).optional(),
 

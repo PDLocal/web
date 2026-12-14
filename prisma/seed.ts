@@ -74,7 +74,11 @@ async function seed() {
 		data: {
 			name: 'Koala Crew',
 			description: 'A group for koalas and the people who love them',
-			zipcode: '94103',
+			postalCode: '94103',
+			country: 'US',
+			// Fixed coordinates, so seeding never calls the geocoding API.
+			latitude: 37.7726,
+			longitude: -122.4099,
 			image: {
 				create: { objectKey: 'user/kody.png', altText: 'Kody the koala' },
 			},

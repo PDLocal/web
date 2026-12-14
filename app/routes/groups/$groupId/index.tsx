@@ -3,8 +3,10 @@ import { Img } from 'openimg/react'
 import { Link } from 'react-router'
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { prisma } from '#app/utils/db.server.ts'
+import { getCountryName } from '#app/utils/location.ts'
 import { getGroupImgSrc } from '#app/utils/misc.tsx'
 import { requireGroupMember } from '#app/utils/permissions.server.ts'
+import { useLocationTerms } from '#app/utils/request-info.ts'
 import { type Route } from './+types/index.ts'
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -17,7 +19,8 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 			id: true,
 			name: true,
 			description: true,
-			zipcode: true,
+			postalCode: true,
+			country: true,
 			radius: true,
 			createdAt: true,
 			updatedAt: true,
@@ -37,10 +40,14 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 
 export default function GroupRoute({ loaderData }: Route.ComponentProps) {
 	const { group, createdDisplay, updatedDisplay } = loaderData
+	const terms = useLocationTerms()
 	// For now this shows every field on the Group table (#30).
 	const details = [
 		{ label: 'Description', value: group.description || 'No description yet' },
-		{ label: 'Zip code', value: group.zipcode },
+		{
+			label: terms.postalCodeLabel,
+			value: `${group.postalCode}, ${getCountryName(group.country)}`,
+		},
 		{
 			label: 'Radius',
 			value: `${group.radius} ${group.radius === 1 ? 'mile' : 'miles'}`,

@@ -36,6 +36,7 @@ import { prisma } from './utils/db.server.ts'
 import { getEnv } from './utils/env.server.ts'
 import { pipeHeaders } from './utils/headers.server.ts'
 import { honeypot } from './utils/honeypot.server.ts'
+import { getPreferredLocale } from './utils/location.ts'
 import { combineHeaders, getDomainUrl, getImgSrc } from './utils/misc.tsx'
 import { useNonce } from './utils/nonce-provider.ts'
 import { type Theme, getTheme } from './utils/theme.server.ts'
@@ -132,6 +133,9 @@ export async function loader({ request }: Route.LoaderArgs) {
 			user,
 			requestInfo: {
 				hints: getHints(request),
+				// The browser's locale decides "zip code" vs "postal code" and
+				// miles vs km (#34).
+				locale: getPreferredLocale(request.headers.get('accept-language')),
 				origin: getDomainUrl(request),
 				path: new URL(request.url).pathname,
 				userPrefs: {

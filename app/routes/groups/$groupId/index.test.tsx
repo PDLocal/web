@@ -18,7 +18,7 @@ function createGroup() {
 		data: {
 			name: 'Pittsburgh Movers',
 			description: 'We meet on Tuesdays',
-			zipcode: '15203',
+			postalCode: '15203',
 			radius: 40,
 			image: { create: { objectKey: 'user/0.jpg', altText: 'Our picnic' } },
 		},
@@ -78,7 +78,7 @@ test.each([{ isOrganizer: false }, { isOrganizer: true }])(
 		await screen.findByRole('heading', { level: 1, name: group.name })
 		screen.getByRole('img', { name: 'Our picnic' })
 		screen.getByText('We meet on Tuesdays')
-		screen.getByText('15203')
+		screen.getByText('15203, United States')
 		screen.getByText('40 miles')
 		screen.getByText('Created')
 		screen.getByText('Last updated')
@@ -88,7 +88,7 @@ test.each([{ isOrganizer: false }, { isOrganizer: true }])(
 
 test('a group with no image or description still renders', async () => {
 	const group = await prisma.group.create({
-		data: { name: 'Bare group', zipcode: '15203' },
+		data: { name: 'Bare group', postalCode: '15203' },
 	})
 	const { userId, cookie } = await createLoggedInUser()
 	await prisma.groupMembership.create({ data: { userId, groupId: group.id } })
@@ -119,7 +119,7 @@ test('a member of a different group cannot see the group', async () => {
 	consoleError.mockImplementation(() => {})
 	const group = await createGroup()
 	const otherGroup = await prisma.group.create({
-		data: { name: 'Other group', zipcode: '15203' },
+		data: { name: 'Other group', postalCode: '15203' },
 	})
 	const { userId, cookie } = await createLoggedInUser()
 	await prisma.groupMembership.create({
