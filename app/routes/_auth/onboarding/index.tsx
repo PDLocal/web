@@ -5,6 +5,7 @@ import { HoneypotInputs } from 'remix-utils/honeypot/react'
 import { safeRedirect } from 'remix-utils/safe-redirect'
 import { z } from 'zod'
 import { CheckboxField, ErrorList, Field } from '#app/components/forms.tsx'
+import { LocationFields } from '#app/components/location-fields.tsx'
 import { Spacer } from '#app/components/spacer.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
 import {
@@ -14,7 +15,10 @@ import {
 	signup,
 } from '#app/utils/auth.server.ts'
 import { checkHoneypot } from '#app/utils/honeypot.server.ts'
+import { prepareLocationForSave } from '#app/utils/location.server.ts'
+import { locationFormFields, refineLocation } from '#app/utils/location.ts'
 import { useIsPending } from '#app/utils/misc.tsx'
+import { useLocationTerms } from '#app/utils/request-info.ts'
 import { authSessionStorage } from '#app/utils/session.server.ts'
 import { redirectWithToast } from '#app/utils/toast.server.ts'
 import {
@@ -37,7 +41,9 @@ const SignupFormSchema = z
 		}),
 		remember: z.boolean().optional(),
 		redirectTo: z.string().optional(),
+		...locationFormFields,
 	})
+	.superRefine(refineLocation)
 	.and(PasswordAndConfirmPasswordSchema)
 
 async function requireOnboardingEmail(request: Request) {
@@ -72,10 +78,26 @@ export async function action({ request }: Route.ActionArgs) {
 						message: 'Password is too common',
 					})
 				}
-			}).transform(async (data) => {
+			}).transform(async (data, ctx) => {
 				if (intent !== null) return { ...data, session: null }
 
-				const session = await signup({ ...data, email })
+				// Geocode only on the real submit, and before creating the user,
+				// so a bad postal code doesn't leave a half-made account.
+				const prepared = await prepareLocationForSave(data)
+				if (!prepared.ok) {
+					ctx.addIssue({
+						path: ['postalCode'],
+						code: 'custom',
+						message: prepared.message,
+					})
+					return z.NEVER
+				}
+
+				const session = await signup({
+					...data,
+					email,
+					location: prepared.location,
+				})
 				return { ...data, session }
 			}),
 		async: true,
@@ -125,11 +147,12 @@ export default function OnboardingRoute({
 	const isPending = useIsPending()
 	const [searchParams] = useSearchParams()
 	const redirectTo = searchParams.get('redirectTo')
+	const terms = useLocationTerms()
 
 	const [form, fields] = useForm({
 		id: 'onboarding-form',
 		constraint: getZodConstraint(SignupFormSchema),
-		defaultValue: { redirectTo },
+		defaultValue: { redirectTo, country: terms.defaultCountry },
 		lastResult: actionData?.result,
 		onValidate({ formData }) {
 			return parseWithZod(formData, { schema: SignupFormSchema })
@@ -198,6 +221,11 @@ export default function OnboardingRoute({
 							autoComplete: 'new-password',
 						}}
 						errors={fields.confirmPassword.errors}
+					/>
+
+					<LocationFields
+						country={fields.country}
+						postalCode={fields.postalCode}
 					/>
 
 					<CheckboxField

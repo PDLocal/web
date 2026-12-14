@@ -89,6 +89,9 @@ test('onboarding with link', async ({ page, navigate, getOnboardingData }) => {
 
 	await page.getByLabel(/^confirm password/i).fill(onboardingData.password)
 
+	// Location is optional; this run gives one.
+	await page.getByRole('textbox', { name: /^zip code/i }).fill('94103')
+
 	await page.waitForLoadState('networkidle') // ensure js is fully loaded.
 
 	await page.getByLabel(/terms/i).check()
@@ -112,10 +115,24 @@ test('onboarding with link', async ({ page, navigate, getOnboardingData }) => {
 
 	const newUser = await prisma.user.findUniqueOrThrow({
 		where: { email: onboardingData.email },
-		select: { id: true, firstName: true, lastName: true },
+		select: {
+			id: true,
+			firstName: true,
+			lastName: true,
+			postalCode: true,
+			country: true,
+			latitude: true,
+			longitude: true,
+		},
 	})
 	expect(newUser.firstName).toBe(onboardingData.firstName)
 	expect(newUser.lastName).toBe(onboardingData.lastName)
+	expect(newUser).toMatchObject({
+		postalCode: '94103',
+		country: 'US',
+		latitude: expect.any(Number),
+		longitude: expect.any(Number),
+	})
 	await expect(page).toHaveURL(`/users/${newUser.id}`)
 	await expect(
 		page.getByRole('heading', {
@@ -419,7 +436,7 @@ test('login as a group member goes to the group page', async ({
 	const group = await prisma.group.create({
 		data: {
 			name: faker.company.name(),
-			zipcode: '15203',
+			postalCode: '15203',
 			memberships: { create: { userId: user.id } },
 		},
 	})

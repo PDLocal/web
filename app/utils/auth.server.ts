@@ -6,6 +6,7 @@ import { Authenticator } from 'remix-auth'
 import { safeRedirect } from 'remix-utils/safe-redirect'
 import { providers } from './connections.server.ts'
 import { prisma } from './db.server.ts'
+import { type StoredLocation } from './location.server.ts'
 import { combineHeaders, downloadFile } from './misc.tsx'
 import { type ProviderUser } from './providers/provider.ts'
 import { authSessionStorage } from './session.server.ts'
@@ -117,11 +118,14 @@ export async function signup({
 	password,
 	firstName,
 	lastName,
+	location,
 }: {
 	email: User['email']
 	firstName: User['firstName']
 	lastName: User['lastName']
 	password: string
+	/** Already geocoded, see prepareLocationForSave */
+	location?: StoredLocation
 }) {
 	const hashedPassword = await getPasswordHash(password)
 
@@ -133,6 +137,7 @@ export async function signup({
 					email: email.toLowerCase(),
 					firstName,
 					lastName,
+					...location,
 					roles: { connect: { name: 'user' } },
 					password: {
 						create: {
@@ -155,6 +160,7 @@ export async function signupWithConnection({
 	providerId,
 	providerName,
 	imageUrl,
+	location,
 }: {
 	email: User['email']
 	firstName: User['firstName']
@@ -162,12 +168,15 @@ export async function signupWithConnection({
 	providerId: Connection['providerId']
 	providerName: Connection['providerName']
 	imageUrl?: string
+	/** Already geocoded, see prepareLocationForSave */
+	location?: StoredLocation
 }) {
 	const user = await prisma.user.create({
 		data: {
 			email: email.toLowerCase(),
 			firstName,
 			lastName,
+			...location,
 			roles: { connect: { name: 'user' } },
 			connections: { create: { providerId, providerName } },
 		},

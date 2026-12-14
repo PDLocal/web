@@ -268,7 +268,8 @@ jobs:
             DATABASE_URL=file:/data/sqlite.db?connection_limit=1
             INTERNAL_COMMAND_TOKEN=${{ secrets.INTERNAL_COMMAND_TOKEN }}
             RESEND_API_KEY=${{ secrets.RESEND_API_KEY }} RESEND_AUDIENCE_ID=${{
-            secrets.RESEND_AUDIENCE_ID }}
+            secrets.RESEND_AUDIENCE_ID }} MAPBOX_ACCESS_TOKEN=${{
+            secrets.MAPBOX_ACCESS_TOKEN }}
             TURNSTILE_SITE_KEY=1x00000000000000000000AA
             TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 

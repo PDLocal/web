@@ -15,7 +15,7 @@ async function setup(
 ) {
 	const user = await prisma.user.create({ data: createUser() })
 	const group = await prisma.group.create({
-		data: { name: 'Test group', zipcode: '12345' },
+		data: { name: 'Test group', postalCode: '12345' },
 	})
 	if (membership) {
 		await prisma.groupMembership.create({

@@ -6,12 +6,16 @@ import { Img } from 'openimg/react'
 import { data, Link, useFetcher } from 'react-router'
 import { z } from 'zod'
 import { ErrorList, Field } from '#app/components/forms.tsx'
+import { LocationFields } from '#app/components/location-fields.tsx'
 import { Button } from '#app/components/ui/button.tsx'
 import { Icon } from '#app/components/ui/icon.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
 import { requireUserId, sessionKey } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
+import { prepareLocationForSave } from '#app/utils/location.server.ts'
+import { locationFormFields, refineLocation } from '#app/utils/location.ts'
 import { getUserImgSrc, useDoubleCheck } from '#app/utils/misc.tsx'
+import { useLocationTerms } from '#app/utils/request-info.ts'
 import { authSessionStorage } from '#app/utils/session.server.ts'
 import { redirectWithToast } from '#app/utils/toast.server.ts'
 import { FirstNameSchema, LastNameSchema } from '#app/utils/user-validation.ts'
@@ -28,6 +32,10 @@ const ProfileFormSchema = z.object({
 	lastName: LastNameSchema,
 })
 
+const LocationFormSchema = z
+	.object(locationFormFields)
+	.superRefine(refineLocation)
+
 export async function loader({ request }: Route.LoaderArgs) {
 	const userId = await requireUserId(request)
 	const user = await prisma.user.findUniqueOrThrow({
@@ -37,6 +45,8 @@ export async function loader({ request }: Route.LoaderArgs) {
 			firstName: true,
 			lastName: true,
 			email: true,
+			postalCode: true,
+			country: true,
 			image: {
 				select: { objectKey: true },
 			},
@@ -75,6 +85,7 @@ type ProfileActionArgs = {
 	formData: FormData
 }
 const profileUpdateActionIntent = 'update-profile'
+const locationUpdateActionIntent = 'update-location'
 const signOutOfSessionsActionIntent = 'sign-out-of-sessions'
 const deleteDataActionIntent = 'delete-data'
 
@@ -85,6 +96,9 @@ export async function action({ request }: Route.ActionArgs) {
 	switch (intent) {
 		case profileUpdateActionIntent: {
 			return profileUpdateAction({ request, userId, formData })
+		}
+		case locationUpdateActionIntent: {
+			return locationUpdateAction({ request, userId, formData })
 		}
 		case signOutOfSessionsActionIntent: {
 			return signOutOfSessionsAction({ request, userId, formData })
@@ -128,6 +142,7 @@ export default function EditUserProfile({ loaderData }: Route.ComponentProps) {
 				</div>
 			</div>
 			<UpdateProfile loaderData={loaderData} />
+			<UpdateLocation loaderData={loaderData} />
 
 			<div className="border-foreground col-span-6 my-6 h-1 border-b-[1.5px]" />
 			<div className="col-span-full flex flex-col gap-6">
@@ -259,6 +274,92 @@ function UpdateProfile({
 				>
 					Save changes
 				</StatusButton>
+			</div>
+		</fetcher.Form>
+	)
+}
+
+async function locationUpdateAction({ userId, formData }: ProfileActionArgs) {
+	const submission = parseWithZod(formData, { schema: LocationFormSchema })
+	if (submission.status !== 'success') {
+		return data(
+			{ result: submission.reply() },
+			{ status: submission.status === 'error' ? 400 : 200 },
+		)
+	}
+
+	const prepared = await prepareLocationForSave(submission.value)
+	if (!prepared.ok) {
+		return data(
+			{
+				result: submission.reply({
+					fieldErrors: { postalCode: [prepared.message] },
+				}),
+			},
+			{ status: 400 },
+		)
+	}
+
+	await prisma.user.update({
+		select: { id: true },
+		where: { id: userId },
+		data: prepared.location,
+	})
+
+	return { result: submission.reply() }
+}
+
+function UpdateLocation({
+	loaderData,
+}: {
+	loaderData: Route.ComponentProps['loaderData']
+}) {
+	const fetcher = useFetcher<typeof locationUpdateAction>()
+	const terms = useLocationTerms()
+
+	const [form, fields] = useForm({
+		id: 'edit-location',
+		constraint: getZodConstraint(LocationFormSchema),
+		lastResult: fetcher.data?.result,
+		onValidate({ formData }) {
+			return parseWithZod(formData, { schema: LocationFormSchema })
+		},
+		shouldRevalidate: 'onBlur',
+		defaultValue: {
+			country: loaderData.user.country ?? terms.defaultCountry,
+			postalCode: loaderData.user.postalCode ?? '',
+		},
+	})
+
+	const saved =
+		fetcher.state === 'idle' && fetcher.data?.result.status === 'success'
+
+	return (
+		<fetcher.Form method="POST" {...getFormProps(form)}>
+			<LocationFields
+				country={fields.country}
+				postalCode={fields.postalCode}
+				legend="Your location"
+			/>
+			<p className="text-body-xs text-muted-foreground -mt-2 mb-4">
+				To remove your location, clear the {terms.postalCodeNoun} and save.
+			</p>
+			<ErrorList errors={form.errors} id={form.errorId} />
+			<div className="flex flex-col items-center gap-3">
+				<StatusButton
+					type="submit"
+					size="wide"
+					name="intent"
+					value={locationUpdateActionIntent}
+					status={
+						fetcher.state !== 'idle' ? 'pending' : (form.status ?? 'idle')
+					}
+				>
+					Save location
+				</StatusButton>
+				<p role="status" className="text-body-sm min-h-6">
+					{saved ? 'Your location is saved.' : ''}
+				</p>
 			</div>
 		</fetcher.Form>
 	)

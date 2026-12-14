@@ -1,4 +1,6 @@
 import 'dotenv/config'
+// Unit tests must never call the real Mapbox API, whatever .env says.
+process.env.MAPBOX_ACCESS_TOKEN = 'MOCK_MAPBOX_ACCESS_TOKEN'
 import './db-setup.ts'
 import '#app/utils/env.server.ts'
 // we need these to be imported first 👆

@@ -16,6 +16,7 @@ import {
 import { safeRedirect } from 'remix-utils/safe-redirect'
 import { z } from 'zod'
 import { CheckboxField, ErrorList, Field } from '#app/components/forms.tsx'
+import { LocationFields } from '#app/components/location-fields.tsx'
 import { Spacer } from '#app/components/spacer.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
 import {
@@ -24,6 +25,13 @@ import {
 	requireAnonymous,
 } from '#app/utils/auth.server.ts'
 import { ProviderNameSchema } from '#app/utils/connections.tsx'
+import { prepareLocationForSave } from '#app/utils/location.server.ts'
+import {
+	getLocationTerms,
+	getPreferredLocale,
+	locationFormFields,
+	refineLocation,
+} from '#app/utils/location.ts'
 import { useIsPending } from '#app/utils/misc.tsx'
 import { authSessionStorage } from '#app/utils/session.server.ts'
 import { redirectWithToast } from '#app/utils/toast.server.ts'
@@ -35,16 +43,20 @@ import { onboardingEmailSessionKey } from './index.tsx'
 export const providerIdKey = 'providerId'
 export const prefilledProfileKey = 'prefilledProfile'
 
-const SignupFormSchema = z.object({
-	imageUrl: z.string().optional(),
-	firstName: FirstNameSchema,
-	lastName: LastNameSchema,
-	agreeToTermsOfServiceAndPrivacyPolicy: z.boolean({
-		required_error: 'You must agree to the terms of service and privacy policy',
-	}),
-	remember: z.boolean().optional(),
-	redirectTo: z.string().optional(),
-})
+const SignupFormSchema = z
+	.object({
+		imageUrl: z.string().optional(),
+		firstName: FirstNameSchema,
+		lastName: LastNameSchema,
+		agreeToTermsOfServiceAndPrivacyPolicy: z.boolean({
+			required_error:
+				'You must agree to the terms of service and privacy policy',
+		}),
+		remember: z.boolean().optional(),
+		redirectTo: z.string().optional(),
+		...locationFormFields,
+	})
+	.superRefine(refineLocation)
 
 async function requireData({
 	request,
@@ -81,12 +93,15 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 		request.headers.get('cookie'),
 	)
 	const prefilledProfile = verifySession.get(prefilledProfileKey)
+	const { defaultCountry } = getLocationTerms(
+		getPreferredLocale(request.headers.get('accept-language')),
+	)
 
 	return {
 		email,
 		status: 'idle',
 		submission: {
-			initialValue: prefilledProfile ?? {},
+			initialValue: { country: defaultCountry, ...prefilledProfile },
 		} as SubmissionResult,
 	}
 }
@@ -102,12 +117,24 @@ export async function action({ request, params }: Route.ActionArgs) {
 	)
 
 	const submission = await parseWithZod(formData, {
-		schema: SignupFormSchema.transform(async (data) => {
+		schema: SignupFormSchema.transform(async (data, ctx) => {
+			// Geocode before creating the user, so a bad postal code doesn't
+			// leave a half-made account.
+			const prepared = await prepareLocationForSave(data)
+			if (!prepared.ok) {
+				ctx.addIssue({
+					path: ['postalCode'],
+					code: 'custom',
+					message: prepared.message,
+				})
+				return z.NEVER
+			}
 			const session = await signupWithConnection({
 				...data,
 				email,
 				providerId: String(providerId),
 				providerName,
+				location: prepared.location,
 			})
 			return { ...data, session }
 		}),
@@ -220,6 +247,11 @@ export default function OnboardingProviderRoute({
 							autoComplete: 'family-name',
 						}}
 						errors={fields.lastName.errors}
+					/>
+
+					<LocationFields
+						country={fields.country}
+						postalCode={fields.postalCode}
 					/>
 
 					<CheckboxField
