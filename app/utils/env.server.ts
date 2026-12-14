@@ -24,6 +24,9 @@ const schema = z.object({
 	// add it to getEnv(). Without it, saving a location fails with a friendly
 	// error. In dev and tests it starts with "MOCK_" so MSW answers instead.
 	MAPBOX_ACCESS_TOKEN: z.string().optional(),
+	// Who gets an email when someone starts a group (#33). Without it, groups
+	// are still created and the server logs that nobody was told.
+	GROUP_CREATED_NOTIFY_EMAIL: z.string().email().optional(),
 
 	ALLOW_INDEXING: z.enum(['true', 'false']).optional(),
 

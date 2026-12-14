@@ -1,31 +1,26 @@
 import { getFormProps, getInputProps, useForm } from '@conform-to/react'
 import { getZodConstraint, parseWithZod } from '@conform-to/zod'
 import { type SEOHandle } from '@nasa-gcn/remix-seo'
-import { Img } from 'openimg/react'
 import * as React from 'react'
 import { flushSync } from 'react-dom'
 import { Form, Link, useNavigation } from 'react-router'
 import { useHydrated } from 'remix-utils/use-hydrated'
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
 import { ErrorList } from '#app/components/forms.tsx'
+import { GroupCard } from '#app/components/group-card.tsx'
 import { Button } from '#app/components/ui/button.tsx'
-import { Dialog } from '#app/components/ui/dialog.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
 import {
 	DEFAULT_RADIUS,
-	formatDistance,
 	formatRadius,
-	getCountryName,
 	RADIUS_OPTIONS,
-	type DistanceUnit,
 } from '#app/utils/location.ts'
-import { cn, getGroupImgSrc } from '#app/utils/misc.tsx'
+import { cn } from '#app/utils/misc.tsx'
 import { useLocationTerms } from '#app/utils/request-info.ts'
-import { isGroupMember, useUser } from '#app/utils/user.ts'
+import { startIntent } from '../groups/new/new-group-schema.ts'
 import { type Route } from './+types/index.ts'
 import {
 	createSearchSchema,
-	joinIntent,
 	searchIntent,
 	type SearchFrom,
 } from './search-schema.ts'
@@ -41,7 +36,6 @@ export const meta: Route.MetaFunction = () => [
 ]
 
 type Search = NonNullable<Route.ComponentProps['actionData']>['search']
-type FoundGroup = NonNullable<Search>['groups'][number]
 
 export default function DiscoverRoute({
 	loaderData,
@@ -374,144 +368,8 @@ function Results({ search }: { search: NonNullable<Search> }) {
 			) : (
 				<NoGroups search={search} widerRadius={widerRadius} />
 			)}
+			<StartGroup search={search} />
 		</section>
-	)
-}
-
-function GroupCard({ group, unit }: { group: FoundGroup; unit: DistanceUnit }) {
-	const user = useUser()
-	const isMember = isGroupMember(user, group.id)
-	const members = `${group.memberCount} ${group.memberCount === 1 ? 'member' : 'members'}`
-
-	return (
-		<article className="bg-muted flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center">
-			<GroupImage group={group} className="size-24 shrink-0 rounded-2xl" />
-			<div className="flex-1">
-				<h3 className="text-h5 break-words">{group.name}</h3>
-				<p className="text-body-sm text-muted-foreground mt-1">
-					{formatDistance(group.distanceKm, unit)} away · {members}
-				</p>
-			</div>
-			<Dialog
-				title={group.name}
-				trigger={(open) => (
-					<Button
-						type="button"
-						size="lg"
-						variant="outline"
-						className="min-h-12"
-						onClick={open}
-					>
-						See details
-						<span className="sr-only"> about {group.name}</span>
-					</Button>
-				)}
-			>
-				{/* Only a real photo here: a placeholder would push Join off screen. */}
-				{group.image ? (
-					<GroupImage
-						group={group}
-						className="mb-6 aspect-video w-full rounded-2xl"
-						large
-					/>
-				) : null}
-				<p className="text-body-md break-words whitespace-pre-line">
-					{group.description || 'No description yet.'}
-				</p>
-				<dl className="mt-6 grid gap-3 sm:grid-cols-2">
-					<Detail label="Where">
-						{group.postalCode}, {getCountryName(group.country)}
-					</Detail>
-					<Detail label="Distance">
-						{formatDistance(group.distanceKm, unit)}
-					</Detail>
-					<Detail label="Members">{members}</Detail>
-					<Detail label="Started">{group.startedDisplay}</Detail>
-				</dl>
-				<div className="mt-8">
-					{isMember ? (
-						<Button asChild size="lg" className="min-h-14 w-full text-lg">
-							<Link to={`/groups/${group.id}`}>
-								You're a member: go to the group page
-							</Link>
-						</Button>
-					) : (
-						<JoinButton groupId={group.id} />
-					)}
-				</div>
-			</Dialog>
-		</article>
-	)
-}
-
-function JoinButton({ groupId }: { groupId: string }) {
-	const navigation = useNavigation()
-	const isJoining =
-		navigation.state !== 'idle' &&
-		navigation.formData?.get('groupId') === groupId
-	return (
-		<Form method="POST">
-			<input type="hidden" name="intent" value={joinIntent} />
-			<input type="hidden" name="groupId" value={groupId} />
-			<StatusButton
-				type="submit"
-				size="lg"
-				className="min-h-14 w-full text-lg"
-				status={isJoining ? 'pending' : 'idle'}
-				disabled={isJoining}
-			>
-				Join this group
-			</StatusButton>
-		</Form>
-	)
-}
-
-function Detail({
-	label,
-	children,
-}: {
-	label: string
-	children: React.ReactNode
-}) {
-	return (
-		<div>
-			<dt className="text-body-sm text-muted-foreground">{label}</dt>
-			<dd className="text-body-md">{children}</dd>
-		</div>
-	)
-}
-
-function GroupImage({
-	group,
-	className,
-	large = false,
-}: {
-	group: FoundGroup
-	className?: string
-	large?: boolean
-}) {
-	if (!group.image) {
-		// Decorative: the group's name is right next to it.
-		return (
-			<div
-				aria-hidden
-				className={cn(
-					'bg-primary/15 text-primary flex items-center justify-center text-3xl font-bold',
-					className,
-				)}
-			>
-				{group.name.charAt(0).toUpperCase()}
-			</div>
-		)
-	}
-	return (
-		<Img
-			src={getGroupImgSrc(group.image.objectKey)}
-			alt={group.image.altText ?? ''}
-			className={cn('object-cover', className)}
-			width={large ? 1280 : 192}
-			height={large ? 720 : 192}
-		/>
 	)
 }
 
@@ -522,7 +380,6 @@ function NoGroups({
 	search: NonNullable<Search>
 	widerRadius: number | null
 }) {
-	const terms = useLocationTerms()
 	return (
 		<div className="bg-muted mt-6 flex flex-col gap-6 rounded-3xl p-6">
 			<p className="text-body-md">
@@ -550,18 +407,51 @@ function NoGroups({
 					</Button>
 				</Form>
 			) : null}
-			<div>
-				<p className="text-body-md font-semibold">
-					Do you want to start a group?
-				</p>
-				<p className="text-body-sm text-muted-foreground mt-1">
-					Other people near your {terms.postalCodeNoun} may be looking too.
-				</p>
-				<Button asChild size="lg" className="mt-4 min-h-12">
-					<Link to="/groups/new">Start a group</Link>
-				</Button>
-			</div>
 		</div>
+	)
+}
+
+/**
+ * Always offered, even when groups were found: there are good reasons for a
+ * second group nearby, such as one for caregivers (#33). It sends where this
+ * search looked, so the new group starts out in the same place.
+ */
+function StartGroup({ search }: { search: NonNullable<Search> }) {
+	const terms = useLocationTerms()
+	const navigation = useNavigation()
+	const isStarting =
+		navigation.state !== 'idle' && navigation.formAction === '/groups/new'
+	const found = search.groups.length > 0
+	return (
+		<Form
+			method="POST"
+			action="/groups/new"
+			className="border-border mt-8 rounded-3xl border p-6"
+		>
+			<h3 className="text-h5">
+				{found ? "Don't see the right group?" : 'Do you want to start a group?'}
+			</h3>
+			<p className="text-body-sm text-muted-foreground mt-1">
+				{found
+					? 'You can start a new one, for example for caregivers or for people with young-onset Parkinson’s.'
+					: `Other people near your ${terms.postalCodeNoun} may be looking too.`}
+			</p>
+			<input type="hidden" name="intent" value={startIntent} />
+			<input type="hidden" name="from" value={search.repeat.from} />
+			<input type="hidden" name="code" value={search.repeat.code} />
+			<input type="hidden" name="latitude" value={search.repeat.latitude} />
+			<input type="hidden" name="longitude" value={search.repeat.longitude} />
+			<StatusButton
+				type="submit"
+				size="lg"
+				variant={found ? 'outline' : 'default'}
+				className="mt-4 min-h-12"
+				status={isStarting ? 'pending' : 'idle'}
+				disabled={isStarting}
+			>
+				Start a new group
+			</StatusButton>
+		</Form>
 	)
 }
 

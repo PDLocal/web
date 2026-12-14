@@ -184,6 +184,16 @@ export const RADIUS_OPTIONS: Record<DistanceUnit, readonly number[]> = {
 
 export const DEFAULT_RADIUS: Record<DistanceUnit, number> = { mi: 10, km: 15 }
 
+/**
+ * What counts as "near": the widest search radius. Used when starting a group
+ * (#33) to show groups that already exist nearby and to stop two groups with
+ * the same name in the same area.
+ */
+export const NEARBY_RADIUS: Record<DistanceUnit, number> = {
+	mi: Math.max(...RADIUS_OPTIONS.mi),
+	km: Math.max(...RADIUS_OPTIONS.km),
+}
+
 /** Converts a radius in the given unit to kilometres. */
 export function radiusToKm(radius: number, unit: DistanceUnit) {
 	return unit === 'mi' ? milesToKm(radius) : radius

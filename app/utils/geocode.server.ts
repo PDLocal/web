@@ -14,6 +14,8 @@
  */
 import { z } from 'zod'
 import {
+	COUNTRY_CODES,
+	isCountryCode,
 	normalizePostalCode,
 	type Coordinates,
 	type CountryCode,
@@ -21,6 +23,8 @@ import {
 
 export const MAPBOX_FORWARD_URL =
 	'https://api.mapbox.com/search/geocode/v6/forward'
+export const MAPBOX_REVERSE_URL =
+	'https://api.mapbox.com/search/geocode/v6/reverse'
 
 export type GeocodeResult =
 	| ({ status: 'found' } & Coordinates)
@@ -118,4 +122,81 @@ function isSamePostalCode(
 	// Canada: accept the full code, or its first three characters (the
 	// "forward sortation area") if that's the level Mapbox has data for.
 	return got === wanted || got === wanted.slice(0, 3)
+}
+
+export type ReverseGeocodeResult =
+	| { status: 'found'; postalCode: string; country: CountryCode }
+	/** No postal code there, or it's outside the countries we support. */
+	| { status: 'not-found' }
+	| { status: 'unavailable' }
+
+const MapboxReverseResponseSchema = z.object({
+	features: z.array(
+		z.object({
+			properties: z.object({
+				feature_type: z.string(),
+				name: z.string(),
+				context: z
+					.object({
+						country: z.object({ country_code: z.string() }).optional(),
+					})
+					.optional(),
+			}),
+		}),
+	),
+})
+
+/**
+ * Finds the postal code at a point, for example the user's current location
+ * (#33). The same storage rules apply as for `geocodePostalCode`: use
+ * `permanent: true` if the postal code may be saved.
+ */
+export async function reverseGeocodePostalCode(
+	{ latitude, longitude }: Coordinates,
+	{ permanent }: { permanent: boolean },
+): Promise<ReverseGeocodeResult> {
+	const token = process.env.MAPBOX_ACCESS_TOKEN
+	if (!token) {
+		console.error('MAPBOX_ACCESS_TOKEN is not set, so geocoding is off')
+		return { status: 'unavailable' }
+	}
+
+	const url = new URL(MAPBOX_REVERSE_URL)
+	url.searchParams.set('longitude', String(longitude))
+	url.searchParams.set('latitude', String(latitude))
+	url.searchParams.set('types', 'postcode')
+	url.searchParams.set('country', COUNTRY_CODES.join(',').toLowerCase())
+	url.searchParams.set('limit', '1')
+	url.searchParams.set('permanent', String(permanent))
+	url.searchParams.set('access_token', token)
+
+	let json: unknown
+	try {
+		const response = await fetch(url, { signal: AbortSignal.timeout(5000) })
+		if (!response.ok) {
+			console.error(
+				`Mapbox reverse geocoding failed with status ${response.status}`,
+			)
+			return { status: 'unavailable' }
+		}
+		json = await response.json()
+	} catch (error) {
+		console.error('Mapbox reverse geocoding request failed', error)
+		return { status: 'unavailable' }
+	}
+
+	const parsed = MapboxReverseResponseSchema.safeParse(json)
+	if (!parsed.success) {
+		console.error('Unexpected Mapbox reverse geocoding response', parsed.error)
+		return { status: 'unavailable' }
+	}
+
+	for (const { properties } of parsed.data.features) {
+		if (properties.feature_type !== 'postcode') continue
+		const country = properties.context?.country?.country_code.toUpperCase()
+		if (!isCountryCode(country)) continue
+		const postalCode = normalizePostalCode(properties.name, country)
+		if (postalCode) return { status: 'found', postalCode, country }
+	}
+	return { status: 'not-found' }
 }

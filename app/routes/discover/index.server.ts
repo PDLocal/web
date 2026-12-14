@@ -4,7 +4,11 @@ import { data } from 'react-router'
 import { requireUserId } from '#app/utils/auth.server.ts'
 import { prisma } from '#app/utils/db.server.ts'
 import { geocodePostalCode } from '#app/utils/geocode.server.ts'
-import { findGroupsNear, joinGroup } from '#app/utils/group-search.server.ts'
+import {
+	findGroupsNear,
+	joinGroup,
+	toGroupCard,
+} from '#app/utils/group-search.server.ts'
 import {
 	detectCountry,
 	getLocationTerms,
@@ -147,13 +151,7 @@ async function searchAction(
 				latitude: query.from === 'current' ? String(origin.latitude) : '',
 				longitude: query.from === 'current' ? String(origin.longitude) : '',
 			},
-			groups: groups.map(({ createdAt, ...group }) => ({
-				...group,
-				startedDisplay: createdAt.toLocaleDateString('en-US', {
-					month: 'long',
-					year: 'numeric',
-				}),
-			})),
+			groups: groups.map(toGroupCard),
 		},
 	}
 }
