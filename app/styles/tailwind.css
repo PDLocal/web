@@ -23,7 +23,7 @@
 	--primary-ink: oklch(48% 0.085 215);
 	/* For selected options. Mixed with white: over a warm color it turns green. */
 	--primary-tint: color-mix(in oklab, var(--primary) 20%, var(--card));
-	/* Text links, light mode only: blue, so they can't be mistaken for text */
+	/* Text links: blue, so they can't be mistaken for text */
 	--link: oklch(52% 0.215 260);
 
 	/* Warm sand (brand secondary) */
@@ -66,6 +66,7 @@
 	--primary-foreground: oklch(20% 0.03 195);
 	--primary-ink: oklch(80% 0.09 195);
 	--primary-tint: color-mix(in oklab, var(--primary) 10%, var(--background));
+	--link: oklch(77% 0.115 252);
 
 	/* Secondary buttons: charcoal here, a step lighter than cards */
 	--secondary: oklch(38% 0.022 205);
@@ -256,10 +257,9 @@
 }
 
 @layer utilities {
-	/* Text links are blue in light mode, with no underline. Links with the
-	   `underline` class get this by themselves (dark mode keeps their underline);
-	   add `link` to the others. */
-	html:not(.dark) :is(a.underline, a.link) {
+	/* Text links are blue, with no underline. Links with the `underline` class
+	   get this by themselves; add `link` to the others. */
+	html :is(a.underline, a.link) {
 		color: var(--link);
 		text-decoration-line: none;
 	}

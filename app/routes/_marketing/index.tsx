@@ -176,7 +176,7 @@ function Resources() {
 							href={resource.href}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="bg-card border-border text-primary focus-visible:ring-ring text-body-md block rounded-2xl border px-6 py-4 font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
+							className="bg-card border-border text-primary focus-visible:ring-ring text-body-md block rounded-2xl border px-6 py-4 underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
 						>
 							{resource.name}
 						</a>

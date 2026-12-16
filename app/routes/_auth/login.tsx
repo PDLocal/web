@@ -151,10 +151,7 @@ export default function LoginPage({ actionData }: Route.ComponentProps) {
 									errors={fields.remember.errors}
 								/>
 								<div>
-									<Link
-										to="/forgot-password"
-										className="link text-body-xs font-semibold"
-									>
+									<Link to="/forgot-password" className="link text-body-xs">
 										Forgot password?
 									</Link>
 								</div>

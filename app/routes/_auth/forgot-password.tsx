@@ -141,10 +141,7 @@ export default function ForgotPasswordRoute() {
 							</StatusButton>
 						</div>
 					</forgotPassword.Form>
-					<Link
-						to="/login"
-						className="link text-body-sm mt-11 text-center font-bold"
-					>
+					<Link to="/login" className="link text-body-sm mt-11 text-center">
 						Back to Login
 					</Link>
 				</div>
