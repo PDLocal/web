@@ -23,6 +23,9 @@ export const KNOWN_POSTAL_CODES: Record<
 	'US:95014': { latitude: 37.323, longitude: -122.0322 },
 	// Elsewhere in the US
 	'US:15203': { latitude: 40.4258, longitude: -79.9764 },
+	// Pittsburgh's South Hills, for the seeded South Hills Walkers and Joe
+	'US:15220': { latitude: 40.4181, longitude: -80.0526 },
+	'US:15228': { latitude: 40.3696, longitude: -80.0439 },
 	'US:60601': { latitude: 41.8858, longitude: -87.6181 },
 	'US:10001': { latitude: 40.7506, longitude: -73.9972 },
 	// Canada
