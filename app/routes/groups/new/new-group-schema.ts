@@ -3,6 +3,7 @@ import {
 	locationFormFields,
 	refineLocation,
 	postalCodeFormatMessage,
+	type CountryCode,
 } from '#app/utils/location.ts'
 import { SEARCH_FROM } from '../../discover/search-schema.ts'
 
@@ -29,34 +30,44 @@ export const ShowFormSchema = z.object({
 	...locationFormFields,
 })
 
+/** The name, description and location rules, shared with editing a group. */
+export const groupDetailsFields = {
+	name: z
+		.string({ required_error: 'Give your group a name' })
+		.trim()
+		.min(3, { message: 'Use at least 3 characters' })
+		.max(GROUP_NAME_MAX, {
+			message: `Use at most ${GROUP_NAME_MAX} characters`,
+		}),
+	description: z
+		.string()
+		.trim()
+		.max(GROUP_DESCRIPTION_MAX, {
+			message: `Use at most ${GROUP_DESCRIPTION_MAX} characters`,
+		})
+		.optional(),
+	...locationFormFields,
+}
+
+/** A group always has a location: that's how people find it. */
+export function refineGroupLocation(
+	data: { country: CountryCode; postalCode?: string },
+	ctx: z.RefinementCtx,
+) {
+	if (!data.postalCode) {
+		ctx.addIssue({
+			path: ['postalCode'],
+			code: 'custom',
+			message: postalCodeFormatMessage(data.country),
+		})
+		return
+	}
+	refineLocation(data, ctx)
+}
+
 export const CreateGroupSchema = z
 	.object({
 		intent: z.literal(createIntent),
-		name: z
-			.string({ required_error: 'Give your group a name' })
-			.trim()
-			.min(3, { message: 'Use at least 3 characters' })
-			.max(GROUP_NAME_MAX, {
-				message: `Use at most ${GROUP_NAME_MAX} characters`,
-			}),
-		description: z
-			.string()
-			.trim()
-			.max(GROUP_DESCRIPTION_MAX, {
-				message: `Use at most ${GROUP_DESCRIPTION_MAX} characters`,
-			})
-			.optional(),
-		...locationFormFields,
+		...groupDetailsFields,
 	})
-	.superRefine((data, ctx) => {
-		// A group always has a location: that's how people find it.
-		if (!data.postalCode) {
-			ctx.addIssue({
-				path: ['postalCode'],
-				code: 'custom',
-				message: postalCodeFormatMessage(data.country),
-			})
-			return
-		}
-		refineLocation(data, ctx)
-	})
+	.superRefine(refineGroupLocation)

@@ -83,6 +83,14 @@ test.each([{ isOrganizer: false }, { isOrganizer: true }])(
 		screen.getByText('Created')
 		screen.getByText('Last updated')
 		screen.getByText(group.id)
+
+		// Only organizers can edit the group (#11).
+		const edit = screen.queryByRole('link', { name: 'Edit group' })
+		if (isOrganizer) {
+			expect(edit?.getAttribute('href')).toBe(`/groups/${group.id}/edit`)
+		} else {
+			expect(edit).toBeNull()
+		}
 	},
 )
 

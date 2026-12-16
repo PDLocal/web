@@ -34,10 +34,15 @@ export async function findNameClash(
 	name: string,
 	origin: Coordinates,
 	radiusKm: number,
+	/** When editing a group, its own name isn't a clash. */
+	{ exceptGroupId }: { exceptGroupId?: string } = {},
 ) {
 	const wanted = normalizeGroupName(name)
 	const nearby = await findGroupsNear(origin, radiusKm)
-	return nearby.find((group) => normalizeGroupName(group.name) === wanted)
+	return nearby.find(
+		(group) =>
+			group.id !== exceptGroupId && normalizeGroupName(group.name) === wanted,
+	)
 }
 
 /**

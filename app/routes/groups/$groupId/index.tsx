@@ -2,8 +2,13 @@ import { invariantResponse } from '@epic-web/invariant'
 import { Img } from 'openimg/react'
 import { Link } from 'react-router'
 import { GeneralErrorBoundary } from '#app/components/error-boundary.tsx'
+import { Button } from '#app/components/ui/button.tsx'
 import { prisma } from '#app/utils/db.server.ts'
-import { getCountryName } from '#app/utils/location.ts'
+import {
+	formatRadius,
+	getCountryName,
+	groupRadiusIn,
+} from '#app/utils/location.ts'
 import { getGroupImgSrc } from '#app/utils/misc.tsx'
 import { requireGroupMember } from '#app/utils/permissions.server.ts'
 import { useLocationTerms } from '#app/utils/request-info.ts'
@@ -12,7 +17,7 @@ import { type Route } from './+types/index.ts'
 export async function loader({ request, params }: Route.LoaderArgs) {
 	// A group that doesn't exist has no members, so it gets the same 403 as a
 	// group you're not in. That way the response doesn't reveal which ids exist.
-	await requireGroupMember(request, params.groupId)
+	const { membership } = await requireGroupMember(request, params.groupId)
 
 	const group = await prisma.group.findUnique({
 		select: {
@@ -33,13 +38,15 @@ export async function loader({ request, params }: Route.LoaderArgs) {
 	const { createdAt, updatedAt, ...rest } = group
 	return {
 		group: rest,
+		// Only organizers can edit the group (#11); the edit page checks too.
+		canEdit: membership.isOrganizer,
 		createdDisplay: createdAt.toLocaleDateString(),
 		updatedDisplay: updatedAt.toLocaleDateString(),
 	}
 }
 
 export default function GroupRoute({ loaderData }: Route.ComponentProps) {
-	const { group, createdDisplay, updatedDisplay } = loaderData
+	const { group, canEdit, createdDisplay, updatedDisplay } = loaderData
 	const terms = useLocationTerms()
 	// For now this shows every field on the Group table (#30).
 	const details = [
@@ -50,7 +57,10 @@ export default function GroupRoute({ loaderData }: Route.ComponentProps) {
 		},
 		{
 			label: 'Radius',
-			value: `${group.radius} ${group.radius === 1 ? 'mile' : 'miles'}`,
+			value: formatRadius(
+				groupRadiusIn(group.radius, terms.distanceUnit),
+				terms.distanceUnit,
+			),
 		},
 		{ label: 'Created', value: createdDisplay },
 		{ label: 'Last updated', value: updatedDisplay },
@@ -68,7 +78,14 @@ export default function GroupRoute({ loaderData }: Route.ComponentProps) {
 					height={720}
 				/>
 			) : null}
-			<h1 className="text-h2 break-words">{group.name}</h1>
+			<div className="flex flex-wrap items-start justify-between gap-4">
+				<h1 className="text-h2 break-words">{group.name}</h1>
+				{canEdit ? (
+					<Button asChild size="lg" className="min-h-12">
+						<Link to="edit">Edit group</Link>
+					</Button>
+				) : null}
+			</div>
 			<dl className="bg-muted mt-8 grid gap-6 rounded-3xl p-8">
 				{details.map(({ label, value }) => (
 					<div key={label}>
