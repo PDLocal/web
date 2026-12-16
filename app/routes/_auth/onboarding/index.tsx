@@ -1,10 +1,11 @@
 import { getFormProps, getInputProps, useForm } from '@conform-to/react'
 import { getZodConstraint, parseWithZod } from '@conform-to/zod'
-import { data, redirect, Form, useSearchParams, Link } from 'react-router'
+import { data, redirect, Form, useSearchParams } from 'react-router'
 import { HoneypotInputs } from 'remix-utils/honeypot/react'
 import { safeRedirect } from 'remix-utils/safe-redirect'
 import { z } from 'zod'
 import { CheckboxField, ErrorList, Field } from '#app/components/forms.tsx'
+import { AgreeToPoliciesField } from '#app/components/legal/agree-to-policies-field.tsx'
 import { LocationFields } from '#app/components/location-fields.tsx'
 import { Spacer } from '#app/components/spacer.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
@@ -228,34 +229,7 @@ export default function OnboardingRoute({
 						postalCode={fields.postalCode}
 					/>
 
-					<CheckboxField
-						labelProps={{
-							htmlFor: fields.agreeToTermsOfServiceAndPrivacyPolicy.id,
-							// New tab, so following a link doesn't lose what's typed here.
-							children: (
-								<>
-									Do you agree to our{' '}
-									<Link
-										to="/tos"
-										target="_blank"
-										rel="noopener"
-										className="underline"
-									>
-										Terms of Service
-									</Link>{' '}
-									and{' '}
-									<Link
-										to="/privacy"
-										target="_blank"
-										rel="noopener"
-										className="underline"
-									>
-										Privacy Policy
-									</Link>
-									?
-								</>
-							),
-						}}
+					<AgreeToPoliciesField
 						buttonProps={getInputProps(
 							fields.agreeToTermsOfServiceAndPrivacyPolicy,
 							{ type: 'checkbox' },
