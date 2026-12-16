@@ -1,9 +1,6 @@
 import * as React from 'react'
 import { CheckboxField } from '#app/components/forms.tsx'
-import { Dialog } from '#app/components/ui/dialog.tsx'
-import { LegalDocInDialog } from './legal-doc.tsx'
-import { PrivacyPolicyContent } from './privacy-policy.tsx'
-import { TermsOfServiceContent } from './terms-of-service.tsx'
+import { PolicyDialog } from './policy-dialog.tsx'
 
 type CheckboxFieldProps = React.ComponentProps<typeof CheckboxField>
 
@@ -46,16 +43,8 @@ export function AgreeToPoliciesField({
 				buttonProps={buttonProps}
 				errors={errors}
 			/>
-			<Dialog ref={termsRef} title="Terms of Service">
-				<LegalDocInDialog>
-					<TermsOfServiceContent />
-				</LegalDocInDialog>
-			</Dialog>
-			<Dialog ref={privacyRef} title="Privacy Policy">
-				<LegalDocInDialog>
-					<PrivacyPolicyContent />
-				</LegalDocInDialog>
-			</Dialog>
+			<PolicyDialog policy="terms" ref={termsRef} />
+			<PolicyDialog policy="privacy" ref={privacyRef} />
 		</>
 	)
 }

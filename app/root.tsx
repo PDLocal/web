@@ -16,6 +16,7 @@ import appleTouchIconAssetUrl from './assets/favicons/apple-touch-icon.png'
 import faviconAssetUrl from './assets/favicons/favicon.svg'
 import logoAssetUrl from './assets/logo.svg'
 import { GeneralErrorBoundary } from './components/error-boundary.tsx'
+import { PolicyLink } from './components/legal/policy-dialog.tsx'
 import { EpicProgress } from './components/progress-bar.tsx'
 import { SearchBar } from './components/search-bar.tsx'
 import { useToast } from './components/toaster.tsx'
@@ -252,12 +253,18 @@ function App() {
 						aria-label="Legal"
 						className="text-body-xs text-muted-foreground flex gap-4"
 					>
-						<Link to="/privacy" className="underline-offset-4 hover:underline">
+						<PolicyLink
+							policy="privacy"
+							className="underline-offset-4 hover:underline"
+						>
 							Privacy
-						</Link>
-						<Link to="/tos" className="underline-offset-4 hover:underline">
+						</PolicyLink>
+						<PolicyLink
+							policy="terms"
+							className="underline-offset-4 hover:underline"
+						>
 							Terms
-						</Link>
+						</PolicyLink>
 					</nav>
 					<ThemeSwitch userPreference={data.requestInfo.userPrefs.theme} />
 				</footer>
