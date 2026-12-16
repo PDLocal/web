@@ -1,4 +1,5 @@
 import { Img } from 'openimg/react'
+import { useRef } from 'react'
 import { Form, Link, useNavigation } from 'react-router'
 import { joinIntent } from '#app/routes/discover/search-schema.ts'
 import {
@@ -26,8 +27,13 @@ export type GroupCardData = {
 }
 
 /**
- * A group found near someone (#7, #33): name, distance and members, with a
- * "See details" dialog that has the Join button.
+ * A group found near someone (#7, #33): name, distance and members. The whole
+ * card opens a details dialog that has the Join button (#43).
+ *
+ * The group's name is the card's one control: a button whose ::after
+ * stretches over the card, so a click anywhere on it opens the dialog, while
+ * keyboard and screen reader users meet a single button named after the
+ * group. The dialog itself sits outside the button.
  */
 export function GroupCard({
 	group,
@@ -39,31 +45,27 @@ export function GroupCard({
 	const user = useUser()
 	const isMember = isGroupMember(user, group.id)
 	const members = `${group.memberCount} ${group.memberCount === 1 ? 'member' : 'members'}`
+	const dialogRef = useRef<HTMLDialogElement>(null)
 
 	return (
-		<article className="bg-muted flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center">
+		<article className="bg-muted hover:ring-primary has-focus-visible:ring-ring relative flex flex-col gap-4 rounded-3xl p-5 transition-shadow hover:ring-2 has-focus-visible:ring-2 has-focus-visible:ring-offset-2 sm:flex-row sm:items-center">
 			<GroupImage group={group} className="size-24 shrink-0 rounded-2xl" />
 			<div className="flex-1">
-				<h3 className="text-h5 break-words">{group.name}</h3>
+				<h3 className="text-h5 break-words">
+					<button
+						type="button"
+						aria-haspopup="dialog"
+						onClick={() => dialogRef.current?.showModal()}
+						className="cursor-pointer text-left break-words after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none"
+					>
+						{group.name}
+					</button>
+				</h3>
 				<p className="text-body-sm text-muted-foreground mt-1">
 					{formatDistance(group.distanceKm, unit)} away · {members}
 				</p>
 			</div>
-			<Dialog
-				title={group.name}
-				trigger={(open) => (
-					<Button
-						type="button"
-						size="lg"
-						variant="outline"
-						className="min-h-12"
-						onClick={open}
-					>
-						See details
-						<span className="sr-only"> about {group.name}</span>
-					</Button>
-				)}
-			>
+			<Dialog ref={dialogRef} title={group.name}>
 				{/* Only a real photo here: a placeholder would push Join off screen. */}
 				{group.image ? (
 					<GroupImage
