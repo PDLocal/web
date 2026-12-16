@@ -319,10 +319,25 @@ jobs:
     # This job only runs when a PR is closed (merged or manually closed)
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
 
+    # Plain flyctl, not superfly/fly-pr-review-apps: that action builds a
+    # Docker image from Docker Hub before it does anything, so a Docker Hub
+    # rate limit (429) left review apps running (#40).
     steps:
+      - name: 🎈 Setup Fly
+        uses: superfly/flyctl-actions/setup-flyctl@1.5
+
       - name: 🗑 Destroy App
-        uses: superfly/fly-pr-review-apps@1.5.0
-        with:
-          name: pr-${{ github.event.number }}-pdlocal
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          APP_NAME: pr-${{ github.event.number }}-pdlocal
+        run: |
+          # Fetched first so that a flyctl failure (e.g. auth) fails the job
+          # instead of reading as "no app".
+          apps=$(flyctl apps list --json)
+          # A PR that never got a review app (e.g. CI failed first) has
+          # nothing to destroy; that's fine.
+          if jq -e --arg app "$APP_NAME" '.[] | select(.Name == $app)' <<< "$apps" > /dev/null; then
+            flyctl apps destroy "$APP_NAME" --yes
+          else
+            echo "No review app $APP_NAME to destroy."
+          fi
