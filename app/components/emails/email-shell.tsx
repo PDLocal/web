@@ -43,7 +43,7 @@ export function EmailShell({
 								style={{
 									fontSize: '14px',
 									fontWeight: 700,
-									color: '#0f766e',
+									color: '#2a221b',
 									margin: 0,
 									paddingLeft: '8px',
 								}}
