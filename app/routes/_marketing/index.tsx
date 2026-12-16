@@ -7,7 +7,7 @@ import { ErrorList, Field } from '#app/components/forms.tsx'
 import { TurnstileWidget } from '#app/components/turnstile-widget.tsx'
 import { buttonVariants } from '#app/components/ui/button.tsx'
 import { StatusButton } from '#app/components/ui/status-button.tsx'
-import { useIsPending } from '#app/utils/misc.tsx'
+import { cn, useIsPending } from '#app/utils/misc.tsx'
 import { getUserTier, useOptionalUser } from '#app/utils/user.ts'
 import { ContactSchema } from './+landing/waitlist-schema.ts'
 import { type Route } from './+types/index.ts'
@@ -52,8 +52,9 @@ function Section({
 	...props
 }: React.ComponentProps<'section'>) {
 	return (
-		<section className={`container py-16 ${className ?? ''}`} {...props}>
-			{children}
+		// The background runs the full width of the window; the content doesn't.
+		<section className={className} {...props}>
+			<div className="container py-16">{children}</div>
 		</section>
 	)
 }
@@ -62,7 +63,10 @@ function Hero() {
 	// Logged-in users who aren't in a group yet (and aren't admins) are
 	// invited to find one (#7). Everyone else sees the waitlist.
 	const canDiscover = getUserTier(useOptionalUser()) === 'registered'
-	const ctaClassName = `${buttonVariants({ size: 'lg' })} focus-visible:ring-ring mt-10 inline-block focus-visible:ring-2 focus-visible:ring-offset-2`
+	const ctaClassName = cn(
+		buttonVariants({ size: 'lg' }),
+		'mt-10 h-auto min-h-14 py-3 text-lg',
+	)
 	return (
 		<Section className="text-center">
 			{/* PLACEHOLDER COPY — on-topic but not final; a content creator will replace this. */}
@@ -73,7 +77,7 @@ function Hero() {
 				other.
 			</p>
 			{canDiscover ? (
-				<Link to="/discover" className={`${ctaClassName} h-auto py-4 text-lg`}>
+				<Link to="/discover" className={ctaClassName}>
 					Discover local groups
 				</Link>
 			) : (
@@ -93,13 +97,13 @@ function Encouragement() {
 		'Caregivers need care too.',
 	]
 	return (
-		<Section className="bg-secondary/40">
+		<Section className="bg-muted">
 			{/* PLACEHOLDER COPY — on-topic but not final; a content creator will replace this. */}
 			<ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
 				{blurbs.map((blurb) => (
 					<li
 						key={blurb}
-						className="bg-card text-card-foreground rounded-lg p-6 text-center shadow-sm"
+						className="bg-card text-card-foreground border-border rounded-2xl border p-6 text-center"
 					>
 						<p className="text-body-md">{blurb}</p>
 					</li>
@@ -134,20 +138,20 @@ function Articles() {
 		"A caregiver's guide to the first hard conversation.",
 	]
 	return (
-		<Section className="bg-secondary/40">
+		<Section className="bg-muted">
 			{/* PLACEHOLDER COPY — on-topic but not final; a content creator will replace this. */}
 			<h2 className="text-h4 sm:text-h3 text-center">Articles</h2>
 			<ul className="mx-auto mt-8 grid max-w-4xl gap-6 sm:grid-cols-3">
 				{articles.map((title) => (
-					<div
+					<li
 						key={title}
-						className="bg-card text-card-foreground flex flex-col gap-3 rounded-lg p-6 shadow-sm"
+						className="bg-card text-card-foreground border-border flex flex-col items-start gap-4 rounded-2xl border p-6"
 					>
-						<span className="text-muted-foreground text-body-2xs font-semibold tracking-wide uppercase">
+						<span className="bg-primary/10 text-primary text-body-xs rounded-full px-3 py-1 font-semibold">
 							Coming soon
 						</span>
-						<p className="text-body-sm">{title}</p>
-					</div>
+						<p className="text-body-md font-bold">{title}</p>
+					</li>
 				))}
 			</ul>
 		</Section>
@@ -172,7 +176,7 @@ function Resources() {
 							href={resource.href}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="text-primary focus-visible:ring-ring text-body-md block rounded-md px-2 py-2 underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
+							className="bg-card border-border text-primary focus-visible:ring-ring text-body-md block rounded-2xl border px-6 py-4 font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
 						>
 							{resource.name}
 						</a>
@@ -202,8 +206,8 @@ function WaitlistSignup({
 	})
 
 	return (
-		<Section id="waitlist" className="bg-secondary/40">
-			<div className="mx-auto max-w-sm min-w-full sm:min-w-[368px]">
+		<Section id="waitlist" className="bg-muted">
+			<div className="bg-card text-card-foreground border-border mx-auto max-w-lg rounded-3xl border p-6 sm:p-8">
 				<div className="text-center">
 					<h2 className="text-h4 sm:text-h3">Waitlist Signup</h2>
 					<p className="text-body-sm text-muted-foreground mt-3">
@@ -243,7 +247,7 @@ function WaitlistSignup({
 					/>
 					<ErrorList errors={form.errors} id={form.errorId} />
 					<StatusButton
-						className="w-full"
+						className="min-h-14 w-full text-lg"
 						status={isPending ? 'pending' : (form.status ?? 'idle')}
 						type="submit"
 						disabled={isPending}
@@ -258,9 +262,9 @@ function WaitlistSignup({
 
 function Disclaimer() {
 	return (
-		<Section className="py-10">
+		<Section>
 			{/* NEEDS LEGAL REVIEW */}
-			<p className="text-body-2xs text-muted-foreground mx-auto max-w-2xl text-center">
+			<p className="text-body-xs text-muted-foreground mx-auto max-w-2xl text-center">
 				PD Local is a peer support and information community. We are not a
 				medical provider, and nothing here is medical advice. Always talk to
 				your doctor or care team about your treatment.

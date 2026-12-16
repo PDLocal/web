@@ -4,79 +4,90 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-	--radius: 0.5rem;
+	--radius: 0.75rem;
 
 	--background: oklch(100% 0 0);
-	--foreground: oklch(13.71% 0.036 258.53);
+	--foreground: oklch(26% 0.018 65);
 
 	--card: oklch(100% 0 0);
-	--card-foreground: oklch(13.71% 0.036 258.53);
+	--card-foreground: oklch(26% 0.018 65);
 
 	--popover: oklch(100% 0 0);
-	--popover-foreground: oklch(13.71% 0.036 258.53);
+	--popover-foreground: oklch(26% 0.018 65);
 
-	/* Deep teal (brand primary) */
-	--primary: oklch(42% 0.09 195);
-	--primary-foreground: oklch(98% 0.01 195);
+	/* Teal (brand primary): the same fill in light and dark mode */
+	--primary: oklch(80% 0.09 195);
+	--primary-foreground: oklch(20% 0.03 195);
+	/* For primary text, icons and outlines. The fill is too pale for those on a
+	   light background (under 2:1), so this is a deeper, bluer teal. */
+	--primary-ink: oklch(48% 0.085 215);
+	/* For selected options. Mixed with white: over a warm color it turns green. */
+	--primary-tint: color-mix(in oklab, var(--primary) 20%, var(--card));
+	/* Text links, light mode only: blue, so they can't be mistaken for text */
+	--link: oklch(52% 0.215 260);
 
 	/* Warm sand (brand secondary) */
 	--secondary: oklch(88% 0.06 70);
-	--secondary-foreground: oklch(22% 0.03 70);
+	--secondary-foreground: oklch(26% 0.03 65);
 
-	--muted: oklch(94.32% 0.0123 247.96);
-	--muted-foreground: oklch(40.68% 0.0281 257.44);
+	--muted: oklch(96.5% 0.014 82);
+	--muted-foreground: oklch(43% 0.03 65);
 
-	/* Soft coral (brand accent — used sparingly, e.g. waitlist CTA hover) */
-	--accent: oklch(72% 0.13 35);
-	--accent-foreground: oklch(15% 0.02 35);
+	/* Soft coral (brand accent — used sparingly, e.g. button hovers) */
+	--accent: oklch(88% 0.055 50);
+	--accent-foreground: oklch(30% 0.06 40);
 
-	--border: oklch(92.9% 0.0126 255.53);
-	--input: oklch(92.56% 0.0133 255.54);
-	--input-invalid: oklch(63.68% 0.2078 25.33);
+	--border: oklch(88% 0.03 80);
+	/* Field outlines: at least 3:1 against background, card and muted */
+	--input: oklch(60% 0.035 70);
+	--input-invalid: oklch(55% 0.2 27);
 
-	--destructive: oklch(57.14% 0.2121 27.25);
-	--destructive-foreground: oklch(98.38% 0.0035 247.86);
+	--destructive: oklch(50% 0.19 27);
+	--destructive-foreground: oklch(98% 0.01 27);
 	/* prefixed with foreground because it should look good on the background */
-	--foreground-destructive: oklch(51.46% 0.1979 16.57);
+	--foreground-destructive: oklch(48% 0.18 27);
 
-	--ring: oklch(71.07% 0.0351 256.79);
+	--ring: oklch(48% 0.085 215);
 }
 
 .dark {
-	--background: oklch(13.71% 0.036 258.53);
-	--foreground: oklch(98.38% 0.0035 247.86);
+	/* Charcoal with a hint of the brand teal; cards sit lighter than the page */
+	--background: oklch(19.5% 0.012 205);
+	--foreground: oklch(95% 0.01 90);
 
-	--card: oklch(13.71% 0.036 258.53);
-	--card-foreground: oklch(98.38% 0.0035 247.86);
+	--card: oklch(28.5% 0.017 205);
+	--card-foreground: oklch(95% 0.01 90);
 
-	--popover: oklch(13.71% 0.036 258.53);
-	--popover-foreground: oklch(98.38% 0.0035 247.86);
+	--popover: oklch(28.5% 0.017 205);
+	--popover-foreground: oklch(95% 0.01 90);
 
-	/* Deep teal (brand primary) — lightened for dark mode */
+	/* Teal (brand primary): light enough here for text and outlines too */
 	--primary: oklch(80% 0.09 195);
-	--primary-foreground: oklch(15% 0.02 195);
+	--primary-foreground: oklch(20% 0.03 195);
+	--primary-ink: oklch(80% 0.09 195);
+	--primary-tint: color-mix(in oklab, var(--primary) 10%, var(--background));
 
-	/* Warm sand (brand secondary) — darkened for dark mode */
-	--secondary: oklch(32% 0.05 70);
-	--secondary-foreground: oklch(95% 0.02 70);
+	/* Secondary buttons: charcoal here, a step lighter than cards */
+	--secondary: oklch(38% 0.022 205);
+	--secondary-foreground: oklch(95% 0.01 90);
 
-	--muted: oklch(22.6% 0.0267 260.02);
-	--muted-foreground: oklch(71.07% 0.0351 256.79);
+	--muted: oklch(24% 0.015 205);
+	--muted-foreground: oklch(79% 0.015 200);
 
-	/* Soft coral (brand accent) — darkened for dark mode, still usable contrast */
-	--accent: oklch(38% 0.12 35);
-	--accent-foreground: oklch(97% 0.01 35);
+	/* Button hovers: teal-charcoal here */
+	--accent: oklch(40% 0.045 195);
+	--accent-foreground: oklch(95% 0.01 90);
 
-	--border: oklch(28% 0.0369 259.97);
-	--input: oklch(28% 0.0369 259.97);
-	--input-invalid: oklch(39.59% 0.1331 25.72);
+	--border: oklch(40% 0.02 205);
+	--input: oklch(63% 0.025 205);
+	--input-invalid: oklch(68% 0.17 25);
 
-	--destructive: oklch(47.6% 0.159 25.64);
-	--destructive-foreground: oklch(97.1% 0.0127 17.38);
+	--destructive: oklch(50% 0.17 27);
+	--destructive-foreground: oklch(98% 0.01 27);
 	/* prefixed with foreground because it should look good on the background */
-	--foreground-destructive: oklch(63.72% 0.2071 21.89);
+	--foreground-destructive: oklch(75% 0.14 25);
 
-	--ring: oklch(65.28% 0.0684 260.07);
+	--ring: oklch(80% 0.09 195);
 }
 
 @theme inline {
@@ -92,6 +103,11 @@
 	--color-popover-foreground: var(--popover-foreground);
 	--color-primary: var(--primary);
 	--color-primary-foreground: var(--primary-foreground);
+	--color-primary-tint: var(--primary-tint);
+	/* text-primary, border-primary and accent-primary use the readable teal */
+	--text-color-primary: var(--primary-ink);
+	--border-color-primary: var(--primary-ink);
+	--accent-color-primary: var(--primary-ink);
 	--color-secondary: var(--secondary);
 	--color-secondary-foreground: var(--secondary-foreground);
 	--color-muted: var(--muted);
@@ -223,11 +239,28 @@
 		overflow: hidden;
 	}
 
+	/* An open menu makes room for a hidden scrollbar, but ours stays visible
+	   (<html> scrolls, not <body>), so the page would jump sideways. */
+	html body[data-scroll-locked] {
+		margin-right: 0 !important;
+		padding-right: 0 !important;
+	}
+
 	*,
 	::after,
 	::before,
 	::backdrop,
 	::file-selector-button {
-		border-color: hsl(var(--border));
+		border-color: var(--border);
+	}
+}
+
+@layer utilities {
+	/* Text links are blue in light mode, with no underline. Links with the
+	   `underline` class get this by themselves (dark mode keeps their underline);
+	   add `link` to the others. */
+	html:not(.dark) :is(a.underline, a.link) {
+		color: var(--link);
+		text-decoration-line: none;
 	}
 }

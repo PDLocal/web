@@ -143,7 +143,7 @@ export default function ForgotPasswordRoute() {
 					</forgotPassword.Form>
 					<Link
 						to="/login"
-						className="text-body-sm mt-11 text-center font-bold"
+						className="link text-body-sm mt-11 text-center font-bold"
 					>
 						Back to Login
 					</Link>

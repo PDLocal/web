@@ -147,14 +147,14 @@ export default function EditUserProfile({ loaderData }: Route.ComponentProps) {
 			<div className="border-foreground col-span-6 my-6 h-1 border-b-[1.5px]" />
 			<div className="col-span-full flex flex-col gap-6">
 				<div>
-					<Link to="change-email">
+					<Link className="link" to="change-email">
 						<Icon name="envelope-closed">
 							Change email from {loaderData.user.email}
 						</Icon>
 					</Link>
 				</div>
 				<div>
-					<Link to="two-factor">
+					<Link className="link" to="two-factor">
 						{loaderData.isTwoFactorEnabled ? (
 							<Icon name="lock-closed">2FA is enabled</Icon>
 						) : (
@@ -163,24 +163,28 @@ export default function EditUserProfile({ loaderData }: Route.ComponentProps) {
 					</Link>
 				</div>
 				<div>
-					<Link to={loaderData.hasPassword ? 'password' : 'password/create'}>
+					<Link
+						className="link"
+						to={loaderData.hasPassword ? 'password' : 'password/create'}
+					>
 						<Icon name="dots-horizontal">
 							{loaderData.hasPassword ? 'Change Password' : 'Create a Password'}
 						</Icon>
 					</Link>
 				</div>
 				<div>
-					<Link to="connections">
+					<Link className="link" to="connections">
 						<Icon name="link-2">Manage connections</Icon>
 					</Link>
 				</div>
 				<div>
-					<Link to="passkeys">
+					<Link className="link" to="passkeys">
 						<Icon name="passkey">Manage passkeys</Icon>
 					</Link>
 				</div>
 				<div>
 					<Link
+						className="link"
 						reloadDocument
 						download="my-pd-local-data.json"
 						to="/resources/download-user-data"
