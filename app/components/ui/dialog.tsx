@@ -56,7 +56,10 @@ export function Dialog({
 					className,
 				)}
 			>
-				<div className="flex max-h-[85vh] flex-col overflow-y-auto p-6 sm:p-8">
+				{/* The scrolling area is inset from the dialog's edge (margin plus
+				    padding still adds up to the panel's p-6 / sm:p-8), so the
+				    scrollbar sits inside the rounded border, clear of the corners. */}
+				<div className="scrollbar-subtle m-2 my-4 flex max-h-[calc(85vh-2rem)] flex-col overflow-y-auto px-4 py-2 sm:px-6 sm:py-4">
 					<h2 id={titleId} className="text-h4 pr-2 break-words">
 						{title}
 					</h2>

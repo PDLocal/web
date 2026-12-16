@@ -257,6 +257,17 @@
 }
 
 @layer utilities {
+	/* A scrollbar with no track, just a soft thumb, for scrolling panels like
+	   the Dialog's. Normal width, not thin, so it stays easy to grab. */
+	.scrollbar-subtle {
+		scrollbar-color: color-mix(
+				in oklab,
+				var(--muted-foreground) 55%,
+				transparent
+			)
+			transparent;
+	}
+
 	/* Text links are blue, with no underline. Links with the `underline` class
 	   get this by themselves; add `link` to the others, and to a button that
 	   should read as a link in running text. */
