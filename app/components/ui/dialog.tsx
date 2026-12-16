@@ -17,25 +17,32 @@ import { Button } from './button.tsx'
  *   >
  *     …content…
  *   </Dialog>
+ *
+ * Leave out `trigger` and pass `ref` to open it from somewhere else with
+ * `ref.current.showModal()`, e.g. from a button inside a <label>, where the
+ * dialog itself mustn't go (it would become part of the label).
  */
 export function Dialog({
 	title,
 	trigger,
 	children,
 	className,
+	ref: externalRef,
 }: {
 	title: React.ReactNode
 	/** Renders the control that opens the dialog; call `open` to show it. */
-	trigger: (open: () => void) => React.ReactNode
+	trigger?: (open: () => void) => React.ReactNode
 	children: React.ReactNode
 	className?: string
+	ref?: React.RefObject<HTMLDialogElement | null>
 }) {
-	const ref = React.useRef<HTMLDialogElement>(null)
+	const internalRef = React.useRef<HTMLDialogElement>(null)
+	const ref = externalRef ?? internalRef
 	const titleId = React.useId()
 
 	return (
 		<>
-			{trigger(() => ref.current?.showModal())}
+			{trigger?.(() => ref.current?.showModal())}
 			<dialog
 				ref={ref}
 				aria-labelledby={titleId}

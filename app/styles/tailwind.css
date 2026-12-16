@@ -258,8 +258,9 @@
 
 @layer utilities {
 	/* Text links are blue, with no underline. Links with the `underline` class
-	   get this by themselves; add `link` to the others. */
-	html :is(a.underline, a.link) {
+	   get this by themselves; add `link` to the others, and to a button that
+	   should read as a link in running text. */
+	html :is(a.underline, a.link, button.link) {
 		color: var(--link);
 		text-decoration-line: none;
 	}

@@ -1,5 +1,6 @@
 import { invariant } from '@epic-web/invariant'
 import { faker } from '@faker-js/faker'
+import { type Page } from '@playwright/test'
 import { prisma } from '#app/utils/db.server.ts'
 import { normalizeEmail } from '#app/utils/providers/provider.ts'
 import { NAME_MAX_LENGTH } from '#app/utils/user-validation.ts'
@@ -94,7 +95,7 @@ test('onboarding with link', async ({ page, navigate, getOnboardingData }) => {
 
 	await page.waitForLoadState('networkidle') // ensure js is fully loaded.
 
-	await page.getByLabel(/terms/i).check()
+	await page.getByRole('checkbox', { name: /terms/i }).check()
 
 	await page.getByLabel(/remember me/i).check()
 
@@ -547,4 +548,83 @@ test('reset password with a short code', async ({
 	await page.getByRole('button', { name: /submit/i }).click()
 
 	await expect(page).toHaveURL(`/reset-password`)
+})
+
+// #28: the Terms of Service and Privacy Policy open in a dialog over the
+// signup form, so following them doesn't lose what's been typed.
+async function checkPolicyDialogsKeepTheForm(page: Page) {
+	const firstName = page.getByRole('textbox', { name: /^first name/i })
+	const zipCode = page.getByRole('textbox', { name: /^zip code/i })
+	const agree = page.getByRole('checkbox', {
+		name: /do you agree to our terms of service and privacy policy/i,
+	})
+	await firstName.fill('Dorothea')
+	await zipCode.fill('94103')
+
+	for (const [name, heading, close] of [
+		['Terms of Service', /not medical advice/i, 'button'],
+		['Privacy Policy', /what we collect/i, 'escape'],
+	] as const) {
+		const opener = page.getByRole('button', { name, exact: true })
+		await opener.click()
+		const dialog = page.getByRole('dialog', { name })
+		await expect(dialog).toBeVisible()
+		await expect(dialog.getByRole('heading', { name: heading })).toBeVisible()
+		// Inside the dialog, links to other pages are plain text.
+		await expect(
+			dialog.getByRole('link', { name: /support page/i }),
+		).toHaveCount(0)
+		if (close === 'button') {
+			await dialog.getByRole('button', { name: 'Close' }).click()
+		} else {
+			await page.keyboard.press('Escape')
+		}
+		await expect(dialog).toBeHidden()
+		await expect(opener).toBeFocused()
+	}
+
+	// Still on the form, nothing lost, and opening a document didn't tick the box.
+	await expect(firstName).toHaveValue('Dorothea')
+	await expect(zipCode).toHaveValue('94103')
+	await expect(agree).not.toBeChecked()
+}
+
+test('the policies open in a dialog without losing the email signup form', async ({
+	page,
+	navigate,
+	getOnboardingData,
+}) => {
+	const onboardingData = getOnboardingData()
+
+	await navigate('/signup')
+	await page.getByRole('textbox', { name: /email/i }).fill(onboardingData.email)
+	await page.getByRole('button', { name: /submit/i }).click()
+	await expect(page.getByText(/check your email/i)).toBeVisible()
+
+	const email = await readEmail(onboardingData.email)
+	invariant(email, 'Email not found')
+	const code = email.text.match(CODE_REGEX)?.groups?.code
+	invariant(code, 'Onboarding code not found')
+	await page.getByRole('textbox', { name: /code/i }).fill(code)
+	await page.getByRole('button', { name: /submit/i }).click()
+	await expect(page).toHaveURL(`/onboarding`)
+	await page.waitForLoadState('networkidle') // ensure js is fully loaded.
+
+	await checkPolicyDialogsKeepTheForm(page)
+	await expect(page).toHaveURL(`/onboarding`)
+})
+
+test('the policies open in a dialog without losing the Google signup form', async ({
+	page,
+	navigate,
+	prepareGoogleUser,
+}) => {
+	await prepareGoogleUser()
+	await navigate('/signup')
+	await page.getByRole('button', { name: /sign up with google/i }).click()
+	await expect(page).toHaveURL(/\/onboarding\/google/)
+	await page.waitForLoadState('networkidle') // ensure js is fully loaded.
+
+	await checkPolicyDialogsKeepTheForm(page)
+	await expect(page).toHaveURL(/\/onboarding\/google/)
 })
