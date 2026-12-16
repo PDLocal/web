@@ -31,6 +31,8 @@ Color theme decisions (see `app/styles/tailwind.css`), part of #5:
 - **Dark mode**: charcoal with a hint of teal. Tan cards and tan bands were
   tried and rejected in dark mode — avoid brown tones generally.
 - The old dark green (`#0f766e`) is retired — don't reintroduce it.
+- **Modals**: the button(s) at the bottom of a modal are centered. The Dialog's
+  Close button is filled, like the Log In button.
 - **Coral** is reserved for accenting specific pages (e.g. calendar, chat)
   rather than general UI — it's barely used so far by design.
 

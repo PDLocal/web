@@ -56,18 +56,23 @@ export function Dialog({
 					className,
 				)}
 			>
-				{/* The scrolling area is inset from the dialog's edge (margin plus
-				    padding still adds up to the panel's p-6 / sm:p-8), so the
-				    scrollbar sits inside the rounded border, clear of the corners. */}
-				<div className="scrollbar-subtle m-2 my-4 flex max-h-[calc(85vh-2rem)] flex-col overflow-y-auto px-4 py-2 sm:px-6 sm:py-4">
-					<h2 id={titleId} className="text-h4 pr-2 break-words">
-						{title}
-					</h2>
-					<div className="mt-4 flex-1">{children}</div>
-					<div className="mt-8 flex justify-end">
+				<div className="flex max-h-[85vh] flex-col">
+					{/* The scrolling area is inset from the dialog's edge (margin plus
+					    padding still adds up to the panel's p-6 / sm:p-8), so the
+					    scrollbar sits inside the rounded border, clear of the corners. */}
+					<div className="scrollbar-subtle mx-2 mt-4 min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-4 sm:px-6 sm:pt-4">
+						<h2 id={titleId} className="text-h4 pr-2 break-words">
+							{title}
+						</h2>
+						<div className="mt-4">{children}</div>
+					</div>
+					{/* Outside the scrolling area, so it's centered on the panel (not
+					    beside the scrollbar) and always in view. Buttons at the bottom
+					    of a modal are centered (see CLAUDE.md). */}
+					<div className="flex justify-center px-6 pt-4 pb-6 sm:px-8 sm:pb-8">
 						<Button
 							type="button"
-							variant="outline"
+							variant="default"
 							size="lg"
 							className="min-h-12 min-w-32"
 							onClick={() => ref.current?.close()}
