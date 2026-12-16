@@ -124,6 +124,15 @@ async function seed() {
 			members: 1,
 		},
 		{
+			name: 'South Hills Walkers',
+			description:
+				'Walking together in Pittsburgh’s South Hills. All paces welcome.',
+			postalCode: '15220',
+			latitude: 40.4181,
+			longitude: -80.0526,
+			members: 3,
+		},
+		{
 			name: 'Toronto PD Walkers',
 			description: 'Weekly walks along the waterfront.',
 			postalCode: 'M5V 3L9',
@@ -163,6 +172,20 @@ async function seed() {
 			country: 'US',
 			latitude: 37.7726,
 			longitude: -122.4099,
+		},
+	})
+	// A Pittsburgh user with no group, about 3 miles from South Hills Walkers.
+	await prisma.user.create({
+		data: {
+			email: 'joe@example.com',
+			firstName: 'Joe',
+			lastName: 'Pittsburgh',
+			password: { create: createPassword('joelovesyou') },
+			roles: { connect: { name: 'user' } },
+			postalCode: '15228',
+			country: 'US',
+			latitude: 40.3696,
+			longitude: -80.0439,
 		},
 	})
 	console.timeEnd(`📍 Created groups to discover`)

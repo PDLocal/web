@@ -44,9 +44,13 @@ test('a user with no group finds one near home and joins it', async ({
 		})
 		await expect(results).toBeFocused()
 
-		await page
-			.getByRole('button', { name: `See details about ${group.name}` })
-			.click()
+		// The whole card opens the details (#43): click near its corner, on
+		// the image, away from the group's name. (The name's button stretches
+		// over the card, so the click lands on it.)
+		const card = page.getByRole('article').filter({
+			has: page.getByRole('heading', { name: group.name }),
+		})
+		await card.click({ position: { x: 24, y: 24 } })
 		const dialog = page.getByRole('dialog', { name: group.name })
 		await expect(dialog).toBeVisible()
 		await expect(dialog.getByText('We walk on Saturdays.')).toBeVisible()
@@ -54,9 +58,8 @@ test('a user with no group finds one near home and joins it', async ({
 		// Escape closes it without joining; then open it again and join.
 		await page.keyboard.press('Escape')
 		await expect(dialog).toBeHidden()
-		await page
-			.getByRole('button', { name: `See details about ${group.name}` })
-			.click()
+		// The group's name is the card's button, for keyboards and screen readers.
+		await page.getByRole('button', { name: group.name, exact: true }).click()
 		await dialog.getByRole('button', { name: /join this group/i }).click()
 
 		await expect(page).toHaveURL(`/groups/${group.id}`)
