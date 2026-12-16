@@ -199,6 +199,18 @@ export function radiusToKm(radius: number, unit: DistanceUnit) {
 	return unit === 'mi' ? milesToKm(radius) : radius
 }
 
+/** A group's radius is stored in whole miles; this is it in the reader's unit. */
+export function groupRadiusIn(radiusMiles: number, unit: DistanceUnit) {
+	return unit === 'mi'
+		? radiusMiles
+		: Math.max(1, Math.round(milesToKm(radiusMiles)))
+}
+
+/** A radius entered in the reader's unit, as whole miles for storing. */
+export function groupRadiusToMiles(radius: number, unit: DistanceUnit) {
+	return unit === 'mi' ? radius : Math.max(1, Math.round(kmToMiles(radius)))
+}
+
 /** "10 miles" or "15 km" */
 export function formatRadius(radius: number, unit: DistanceUnit) {
 	if (unit === 'km') return `${radius} km`
