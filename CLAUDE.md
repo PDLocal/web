@@ -24,8 +24,8 @@ general location.
 
 Color theme decisions (see `app/styles/tailwind.css`), part of #5:
 
-- **Teal** is the shared accent: same teal for buttons and selected options
-  in both light and dark mode.
+- **Teal** is the shared accent: same teal for buttons and selected options in
+  both light and dark mode.
 - **Text links** are blue in both modes, with no underline and no bold.
 - **Light mode**: white page background, with very pale tan accent bands.
 - **Dark mode**: charcoal with a hint of teal. Tan cards and tan bands were
