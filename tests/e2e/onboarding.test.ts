@@ -256,7 +256,7 @@ test('completes onboarding after Google OAuth given valid user details', async (
 
 	await page.waitForLoadState('networkidle') // ensure js is fully loaded.
 	await page
-		.getByLabel(/do you agree to our terms of service and privacy policy/i)
+		.getByLabel(/i agree to the terms of service and privacy policy/i)
 		.check()
 	await createAccountButton.click()
 
@@ -406,7 +406,7 @@ test('shows help texts on entering invalid details on onboarding page after Goog
 
 	await page.waitForLoadState('networkidle') // ensure js is fully loaded.
 	await page
-		.getByLabel(/do you agree to our terms of service and privacy policy/i)
+		.getByLabel(/i agree to the terms of service and privacy policy/i)
 		.check()
 	await createAccountButton.click()
 	await expect(createAccountButton.getByText('error')).not.toBeAttached()
@@ -556,7 +556,7 @@ async function checkPolicyDialogsKeepTheForm(page: Page) {
 	const firstName = page.getByRole('textbox', { name: /^first name/i })
 	const zipCode = page.getByRole('textbox', { name: /^zip code/i })
 	const agree = page.getByRole('checkbox', {
-		name: /do you agree to our terms of service and privacy policy/i,
+		name: /i agree to the terms of service and privacy policy/i,
 	})
 	await firstName.fill('Dorothea')
 	await zipCode.fill('94103')

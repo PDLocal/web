@@ -5,7 +5,7 @@ import { PolicyDialog } from './policy-dialog.tsx'
 type CheckboxFieldProps = React.ComponentProps<typeof CheckboxField>
 
 /**
- * The "Do you agree to our Terms of Service and Privacy Policy?" checkbox on
+ * The "I agree to the Terms of Service and Privacy Policy" checkbox on
  * the signup forms. The two documents open in a dialog over the form rather
  * than a new page or tab, so nothing typed is lost and nobody has to find
  * their way back (#28).
@@ -28,7 +28,7 @@ export function AgreeToPoliciesField({
 					htmlFor: buttonProps.id,
 					children: (
 						<>
-							Do you agree to our{' '}
+							I agree to the{' '}
 							<PolicyButton onClick={() => termsRef.current?.showModal()}>
 								Terms of Service
 							</PolicyButton>{' '}
@@ -36,7 +36,6 @@ export function AgreeToPoliciesField({
 							<PolicyButton onClick={() => privacyRef.current?.showModal()}>
 								Privacy Policy
 							</PolicyButton>
-							?
 						</>
 					),
 				}}
