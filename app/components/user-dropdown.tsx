@@ -19,7 +19,11 @@ export function UserDropdown() {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<Button asChild variant="secondary">
+				<Button
+					asChild
+					variant="outline"
+					className="bg-card hover:bg-muted hover:text-foreground data-[state=open]:border-primary h-12 rounded-lg"
+				>
 					<Link
 						to={`/users/${user.id}`}
 						// this is for progressive enhancement
@@ -40,11 +44,15 @@ export function UserDropdown() {
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuPortal>
-				<DropdownMenuContent sideOffset={8} align="end" className="max-w-72">
+				<DropdownMenuContent
+					sideOffset={8}
+					align="end"
+					className="max-w-80 min-w-56"
+				>
 					{user.memberships.map(({ groupId, group }) => (
 						<DropdownMenuItem key={groupId} asChild>
 							<Link prefetch="intent" to={`/groups/${groupId}`}>
-								<Icon className="text-body-md shrink-0" name="group">
+								<Icon className="shrink-0" size="md" name="group">
 									<span className="min-w-0 break-words">{group.name}</span>
 								</Icon>
 							</Link>
@@ -52,7 +60,7 @@ export function UserDropdown() {
 					))}
 					<DropdownMenuItem asChild>
 						<Link prefetch="intent" to={`/users/${user.id}`}>
-							<Icon className="text-body-md" name="avatar">
+							<Icon size="md" name="avatar">
 								Profile
 							</Icon>
 						</Link>
@@ -60,7 +68,7 @@ export function UserDropdown() {
 					<Form action="/logout" method="POST" ref={formRef}>
 						<DropdownMenuItem asChild>
 							<button type="submit" className="w-full">
-								<Icon className="text-body-md" name="exit">
+								<Icon size="md" name="exit">
 									Logout
 								</Icon>
 							</button>

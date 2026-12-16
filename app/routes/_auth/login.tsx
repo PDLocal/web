@@ -151,10 +151,7 @@ export default function LoginPage({ actionData }: Route.ComponentProps) {
 									errors={fields.remember.errors}
 								/>
 								<div>
-									<Link
-										to="/forgot-password"
-										className="text-body-xs font-semibold"
-									>
+									<Link to="/forgot-password" className="link text-body-xs">
 										Forgot password?
 									</Link>
 								</div>
@@ -198,6 +195,7 @@ export default function LoginPage({ actionData }: Route.ComponentProps) {
 						<div className="flex items-center justify-center gap-2 pt-6">
 							<span className="text-muted-foreground">New here?</span>
 							<Link
+								className="link"
 								to={
 									redirectTo
 										? `/signup?redirectTo=${encodeURIComponent(redirectTo)}`

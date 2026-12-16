@@ -20,6 +20,20 @@ general location.
 - **Free to use forever** — supported by donations and grants, never by
   monetizing users.
 
+## Design
+
+Color theme decisions (see `app/styles/tailwind.css`), part of #5:
+
+- **Teal** is the shared accent: same teal for buttons and selected options in
+  both light and dark mode.
+- **Text links** are blue in both modes, with no underline and no bold.
+- **Light mode**: white page background, with very pale tan accent bands.
+- **Dark mode**: charcoal with a hint of teal. Tan cards and tan bands were
+  tried and rejected in dark mode — avoid brown tones generally.
+- The old dark green (`#0f766e`) is retired — don't reintroduce it.
+- **Coral** is reserved for accenting specific pages (e.g. calendar, chat)
+  rather than general UI — it's barely used so far by design.
+
 ## Stack
 
 This is an **Epic Stack** application using React Router v7 (SSR), Express,

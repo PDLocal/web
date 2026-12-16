@@ -68,7 +68,7 @@ function RadioCard({
 	return (
 		<label
 			className={cn(
-				'border-input has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:ring-ring flex min-h-14 cursor-pointer items-start gap-4 rounded-xl border-2 p-4 has-focus-visible:ring-2 has-focus-visible:ring-offset-2 has-disabled:cursor-not-allowed has-disabled:opacity-60',
+				'border-input has-checked:border-primary has-checked:bg-primary-tint has-focus-visible:ring-ring flex min-h-14 cursor-pointer items-start gap-4 rounded-xl border-2 p-4 has-focus-visible:ring-2 has-focus-visible:ring-offset-2 has-disabled:cursor-not-allowed has-disabled:opacity-60',
 				className,
 			)}
 		>
@@ -251,7 +251,7 @@ function SearchForm({
 				</RadioCard>
 				<div
 					className={cn(
-						'border-input has-checked:border-primary has-checked:bg-primary/10 rounded-xl border-2 p-4',
+						'border-input has-checked:border-primary has-checked:bg-primary-tint rounded-xl border-2 p-4',
 					)}
 				>
 					<label className="flex cursor-pointer items-start gap-4">
